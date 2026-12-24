@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SimbaCalc · 笔记式实时计算器</title>
+<meta name="description" content="SimbaCalc：笔记式实时计算器，左边写算式、右边实时出结果。纯本地运行，可安装到桌面并离线使用。">
+<meta name="theme-color" content="#14171f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SimbaCalc">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<style>
+:root{
+  --bg:#14171f; --panel:#1b1f2a; --panel2:#212634; --line:#2e3545;
+  --text:#e8ecf5; --muted:#8b95ab; --accent:#5b9dff; --accent2:#35c48b;
+  --danger:#f06a6a; --warn:#e5b567; --shadow:0 8px 28px rgba(0,0,0,.35);
+  --mono:"JetBrains Mono","Cascadia Mono","SFMono-Regular",Consolas,"Microsoft YaHei",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+}
+[data-theme="light"]{
+  --bg:#f4f6fa; --panel:#ffffff; --panel2:#eef1f7; --line:#dce2ec;
+  --text:#1e2636; --muted:#6b768c; --accent:#2563eb; --accent2:#0e9f6e;
+  --danger:#dc2626; --warn:#c27803; --shadow:0 8px 28px rgba(30,40,60,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px}
+body{display:flex;flex-direction:column;overflow:hidden}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:11px 18px 0;flex:none}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;letter-spacing:.2px}
+.logo{width:30px;height:30px;border-radius:7px;overflow:hidden;display:grid;place-items:center;flex:none;box-shadow:0 1px 5px rgba(0,0,0,.2)}
+.logo svg{width:100%;height:100%;display:block}
+.sub{color:var(--muted);font-weight:400;font-size:13px}
+.spacer{flex:1}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 12px;font-size:13.5px;cursor:pointer;white-space:nowrap;transition:.15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.1);color:#fff}
+.tabs{display:flex;align-items:center;gap:6px;overflow-x:auto;padding-bottom:8px}
+.tab{display:flex;align-items:center;gap:6px;padding:6px 13px;border-radius:8px 8px 0 0;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;font-size:14.5px;white-space:nowrap}
+.tab:hover{color:var(--text);background:var(--panel2)}
+.tab.active{background:var(--bg);color:var(--text);border-color:var(--line);border-bottom-color:var(--bg);font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.x{opacity:.45;font-size:16px;line-height:1;padding:0 2px}
+.x:hover{opacity:1;color:var(--danger)}
+.workspace{flex:1;display:flex;flex-direction:column;min-height:0;padding:12px 18px;gap:0}
+.cols{display:flex;align-items:center;padding:0 10px 6px 48px;color:var(--muted);font-size:12.5px;letter-spacing:.5px;flex:none}
+.cols .c-expr{flex:1}.cols .c-res{width:300px;text-align:right;padding-right:38px}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);flex:1;overflow:auto;padding:6px 0}
+.row{display:flex;align-items:center;min-height:46px;padding:0 10px;border-bottom:1px solid var(--line);transition:background .12s}
+.row:last-child{border-bottom:none}
+.row:hover{background:var(--panel2)}
+.row.focus{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.ln{width:34px;flex:none;color:var(--muted);font-family:var(--mono);font-size:13px;text-align:right;padding-right:10px;user-select:none}
+.expr-wrap{position:relative;flex:1;min-width:0;align-self:stretch;display:flex;align-items:center}
+.expr-hl,.expr{font-family:var(--mono);font-size:17px;line-height:1.5;padding:0 4px;white-space:pre;letter-spacing:0;border:0;margin:0}
+.expr-hl{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;overflow:hidden;pointer-events:none;color:var(--text)}
+.expr-hl .hl-inner{display:inline-block;white-space:pre;will-change:transform}
+.expr{position:relative;z-index:1;width:100%;background:transparent;outline:none;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--accent);overflow-x:auto;overflow-y:hidden}
+.expr::-webkit-scrollbar{display:none}
+.expr::placeholder{color:transparent;-webkit-text-fill-color:transparent}
+.expr-hl .ph{color:var(--muted);opacity:.4}
+.v{color:var(--accent);font-weight:700}
+.f{color:var(--muted);font-weight:500}
+.c{color:var(--muted);opacity:.75;font-weight:400}
+.u{color:var(--warn);font-weight:700}
+.res{width:300px;flex:none;display:flex;align-items:baseline;justify-content:flex-end;gap:10px;font-family:var(--mono);font-size:17px;font-weight:600;padding-right:8px;white-space:nowrap;overflow:hidden;cursor:pointer;color:var(--accent2)}
+.res:hover{text-decoration:underline dotted}
+.res .rf{flex:1;min-width:0;text-align:left;color:var(--muted);font-size:1em;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res .rv{flex:none;text-align:right;white-space:nowrap}
+.res .ru{flex:none;color:var(--warn);font-weight:700;font-size:.82em;margin-left:-4px;white-space:nowrap}
+.res.err{color:var(--danger);font-weight:500;font-size:14px}
+.res.note{color:var(--muted);font-weight:400;font-size:13px}
+.row-copy{width:26px;flex:none;background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;opacity:0}
+.row:hover .row-copy{opacity:1}
+.row-copy:hover{color:var(--accent)}
+footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.quick{display:flex;gap:5px}
+.quick button{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 10px;font-family:var(--mono);font-size:13.5px;cursor:pointer}
+.quick button:hover{border-color:var(--accent);color:var(--accent)}
+.hint{color:var(--muted);opacity:.85}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:370px;max-width:92vw;background:var(--panel);border-left:1px solid var(--line);box-shadow:-10px 0 40px rgba(0,0,0,.3);transform:translateX(105%);transition:transform .22s;z-index:30;padding:18px;overflow:auto}
+.drawer.open{transform:none}
+.drawer h3{margin:0 0 16px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.set{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;font-size:14px}
+.set select,.set input[type=number]{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:13px;font-family:var(--mono)}
+.sep{height:1px;background:var(--line);margin:18px 0}
+.var-title{font-size:13.5px;color:var(--muted);margin:0 0 9px;font-weight:600}
+.var-list{display:flex;flex-direction:column;gap:7px}
+.var-item{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:8px 10px;cursor:pointer;transition:.15s;overflow:hidden}
+.var-item:hover{border-color:var(--accent)}
+.var-item .v-name{font-family:var(--mono);font-size:14px;color:var(--accent2);font-weight:700}
+.var-item .v-val{float:right;font-family:var(--mono);font-size:14px;color:var(--text);font-weight:600}
+.var-item .v-rhs{display:block;clear:both;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.var-item .v-rhs .v,.var-item .v-rhs .u,.var-item .v-rhs .f{font-weight:700}
+.empty-tip{font-size:12.5px;color:var(--muted)}
+.manual-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.manual-item{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:12.5px}
+.manual-item span{font-family:var(--mono);color:var(--muted)}
+.manual-item input{width:78px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:3px 6px;font-family:var(--mono);font-size:12.5px;text-align:right}
+.rate-actions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.doc{font-size:13px;color:var(--muted);line-height:1.75}
+.doc code{background:var(--panel2);padding:1px 5px;border-radius:4px;color:var(--accent2);font-family:var(--mono)}
+.doc b{color:var(--text)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:8px 16px;border-radius:8px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.2s;z-index:50;font-size:14px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.2s;z-index:20}
+.mask.open{opacity:1;pointer-events:auto}
+.btn.danger{background:#e5484d;border-color:#e5484d;color:#fff}
+.btn.danger:hover{filter:brightness(1.08);color:#fff;border-color:#e5484d}
+.dlg-mask{z-index:60}
+.dlg{position:fixed;top:50%;left:50%;transform:translate(-50%,-46%) scale(.97);width:min(400px,90vw);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.5);padding:20px 22px;z-index:61;opacity:0;pointer-events:none;transition:.18s}
+.dlg.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.dlg h3{margin:0 0 10px;font-size:16px}
+.dlg p{margin:0 0 18px;color:var(--muted);font-size:13.5px;line-height:1.7;white-space:pre-line}
+.dlg-input{display:block;width:100%;margin:0 0 18px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:14px;font-family:var(--mono);outline:none}
+.dlg-input:focus{border-color:var(--accent)}
+.dlg-actions{display:flex;justify-content:flex-end;gap:8px}
+.dlg-body{margin:0 0 16px}
+.dlg-body:empty{display:none}
+.dlg-checks{border:1px solid var(--line);border-radius:8px;background:var(--panel2);overflow:hidden}
+.chk{display:flex;align-items:center;gap:9px;padding:8px 11px;font-size:13.5px;cursor:pointer;user-select:none;transition:background .12s}
+.chk:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.chk input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer;flex:none;margin:0}
+.chk .dot{width:9px;height:9px}
+.chk-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chk-cnt{color:var(--muted);font-size:12px;flex:none}
+.chk-all{border-bottom:1px solid var(--line);font-weight:600}
+.chk-list{max-height:232px;overflow:auto}
+.guide{position:fixed;top:50%;left:50%;transform:translate(-50%,-48%) scale(.98);width:min(700px,94vw);max-height:84vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.45);padding:22px 26px;z-index:40;opacity:0;pointer-events:none;transition:.2s}
+.guide.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.guide h2{margin:0 0 4px;font-size:19px;display:flex;justify-content:space-between;align-items:center}
+.guide .g-sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+.g-sec{border-top:1px solid var(--line);padding:14px 0 2px}
+.g-sec h4{margin:0 0 8px;font-size:14.5px;color:var(--text)}
+.g-sec p{margin:0 0 9px;color:var(--muted);font-size:13.5px;line-height:1.8}
+.g-sec code{background:var(--panel2);padding:1px 6px;border-radius:4px;color:var(--accent);font-family:var(--mono);font-size:12.5px}
+.g-sec b{color:var(--text)}
+.g-ex{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 4px}
+.try-btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 10px;font-family:var(--mono);font-size:12.5px;cursor:pointer;transition:.15s}
+.try-btn:hover{border-color:var(--accent);color:var(--accent)}
+.try-btn::after{content:'  ↗';color:var(--muted);font-size:11px}
+.g-quick{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.g-quick .try-btn{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;width:100%}
+.g-quick .try-btn::after{content:'↗';order:2}
+.g-quick .g-desc{color:var(--muted);font-family:var(--sans);font-size:11px;flex:none}
+.g-details{margin:10px 0 4px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+.g-details summary{cursor:pointer;padding:8px 12px;font-size:13px;font-weight:600;color:var(--text);user-select:none}
+.g-details summary:hover{color:var(--accent)}
+.g-details .g-tbl{padding:0 12px 10px;overflow:auto}
+.g-tbl table{border-collapse:collapse;width:100%;font-size:12.5px}
+.g-tbl th,.g-tbl td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;line-height:1.5}
+.g-tbl th{color:var(--muted);font-weight:600;white-space:nowrap}
+.g-tbl td{color:var(--text)}
+.g-tbl code{font-size:12px}
+.g-codes{font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.9;word-break:break-all;padding:0 12px 10px}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><defs><rect id="sc-ray" x="230" y="104" width="52" height="98" rx="26"/></defs><rect width="512" height="512" rx="112" fill="#1c2331"/><g transform="translate(256 256) scale(.92) translate(-256 -256)"><g fill="#c99a52"><use href="#sc-ray"/><use href="#sc-ray" transform="rotate(30 256 256)"/><use href="#sc-ray" transform="rotate(60 256 256)"/><use href="#sc-ray" transform="rotate(90 256 256)"/><use href="#sc-ray" transform="rotate(120 256 256)"/><use href="#sc-ray" transform="rotate(150 256 256)"/><use href="#sc-ray" transform="rotate(180 256 256)"/><use href="#sc-ray" transform="rotate(210 256 256)"/><use href="#sc-ray" transform="rotate(240 256 256)"/><use href="#sc-ray" transform="rotate(270 256 256)"/><use href="#sc-ray" transform="rotate(300 256 256)"/><use href="#sc-ray" transform="rotate(330 256 256)"/></g><circle cx="158" cy="176" r="32" fill="#c99a52"/><circle cx="354" cy="176" r="32" fill="#c99a52"/><circle cx="158" cy="176" r="16" fill="#f0d7a8"/><circle cx="354" cy="176" r="16" fill="#f0d7a8"/><circle cx="256" cy="262" r="104" fill="#f0d7a8"/><circle cx="220" cy="250" r="9" fill="#1c2331"/><circle cx="292" cy="250" r="9" fill="#1c2331"/><path d="M244 278 L268 278 L256 292 Z" fill="#1c2331"/><path d="M256 292 L256 301 M256 301 Q244 313 232 301 M256 301 Q268 313 280 301" fill="none" stroke="#1c2331" stroke-width="6" stroke-linecap="round"/></g></svg></span> SimbaCalc <span class="sub">笔记式实时计算器 · 纯本地</span></div>
+    <div class="spacer"></div>
+    <button class="btn" id="btnCopyAll" title="复制当前稿纸全部算式与结果">复制整页</button>
+    <button class="btn" id="btnExport" title="导出全部稿纸为 A4 PDF 文档">导出 PDF</button>
+    <button class="btn" id="btnRates" title="联网更新汇率（失败时继续使用内置汇率）">更新汇率</button>
+    <button class="btn" id="btnVars" title="查看本稿纸的变量公式并点击插入">ƒ 变量</button>
+    <button class="btn" id="btnGuide" title="查看完整使用指南与示例">? 使用指南</button>
+    <button class="btn" id="btnTheme" title="切换深色/浅色主题">◐ 主题</button>
+    <button class="btn" id="btnInstall" title="安装到桌面/任务栏，像桌面应用一样打开，可离线使用" style="display:none">⤓ 安装到桌面</button>
+    <button class="btn primary" id="btnSet">⚙ 设置与语法</button>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</header>
+
+<div class="workspace">
+  <div class="cols"><span class="c-expr">算式（左侧输入，右侧实时出结果）</span><span class="c-res">结果 · 点击可复制</span></div>
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<footer>
+  <div class="quick">
+    <button data-ins="√">√ 根号</button>
+    <button data-ins=" -> ">→ 换算</button>
+    <button data-ins="; ">；备注</button>
+    <button data-ins="天">天</button>
+    <button id="btnDate">插入今日</button>
+    <button id="btnTime">插入时间</button>
+  </div>
+  <div class="spacer"></div>
+  <span class="hint">单击复制结果 · 双击变量行插入变量名 · Enter 换行 · 数据仅保存在本机浏览器</span>
+</footer>
+
+<div class="mask" id="mask"></div>
+<aside class="drawer" id="drawer">
+  <h3>设置与语法速查 <button class="btn" id="btnCloseSet">✕</button></h3>
+  <div class="set"><label>百分号计算规则</label>
+    <select id="setPercent"><option value="business">商务会计（100+10%=110）</option><option value="standard">标准数学（100+10%=100.1）</option></select>
+  </div>
+  <div class="set"><label>小数位数</label><input type="number" id="setDecimals" min="0" max="6" style="width:70px"></div>
+  <div class="set"><label>显示千分位</label><input type="checkbox" id="setThousands"></div>
+  <div class="set"><label>隐藏小数末尾的 0</label><input type="checkbox" id="setHideZeros"></div>
+  <div class="set"><label>日期格式</label>
+    <select id="setDateFormat"><option value="YYYY/MM/DD">YYYY/MM/DD</option><option value="YYYY-MM-DD">YYYY-MM-DD</option></select>
+  </div>
+  <div class="set"><label>界面主题</label>
+    <select id="setTheme"><option value="dark">深色</option><option value="light">浅色</option></select>
+  </div>
+  <div class="set"><label>结果旁显示变量公式</label><input type="checkbox" id="setShowFormula"></div>
+  <div class="sep"></div>
+  <div class="var-title">本稿纸变量与公式（点击插入到算式）</div>
+  <div class="var-list" id="varList"></div>
+  <div class="sep"></div>
+  <div class="var-title">汇率清单（1 单位外币 = ? 人民币）</div>
+  <div class="manual-grid" id="manualRates"></div>
+  <div class="rate-actions">
+    <button class="btn primary" id="btnDrawerRates">从 ExchangeRate-API 更新</button>
+    <button class="btn" id="btnApplyRates">应用手动汇率</button>
+  </div>
+  <div class="empty-tip" id="rateStatus" style="margin-top:9px">尚未更新 · 当前为内置参考汇率（离线快照）</div>
+  <div class="sep"></div>
+  <div class="doc">
+    <b>常用语法</b><br>
+    <code>(1200 - 350) / 4</code> 四则运算<br>
+    <code>√16</code> / <code>3√27</code> 平方根 / 立方根<br>
+    <code>餐饮 = 1200</code> 定义变量，后续行可直接引用<br>
+    <code>成本 = 4560 ; 12月A批采购</code> 行尾备注<br>
+    <code>100 + 10%</code> 依百分比模式计算<br>
+    <code>2 斤 -&gt; 磅</code> 单位换算（30+ 种）<br>
+    <code>150 USD -&gt; CNY</code> 货币换算（70+ 币种）<br>
+    <code>2026/12/18 + 90 天</code> 日期推算<br>
+    <code>2027/06/30 - 2026/12/18</code> 日期相减<br>
+    <code>9:30 + 8小时20分钟</code> 时间推算<br>
+    <br>
+    <b>内置函数</b><br>
+    sqrt, cbrt, abs, round, floor, ceil, pow, min, max, sum, avg, log, ln, exp, sin, cos, tan, pi, e<br>
+    <br>
+    <b>说明</b><br>
+    这是独立实现的本地复刻版，与 bitmade.me 的 MarkCalc 无关联；内置汇率为离线参考快照，可点「更新汇率」联网刷新。数据仅存于 <code>localStorage</code>。
+  </div>
+</aside>
+<div class="mask" id="guideMask"></div>
+<section class="guide" id="guide" aria-label="使用指南">
+  <h2>使用指南 <button class="btn" id="btnCloseGuide">✕ 关闭</button></h2>
+  <div class="g-sub">左边写算式，右边出结果。这里是完整使用指南，每种算式写法都可点击直接添加到当前稿纸试用。</div>
+
+  <div class="g-sec">
+    <h4>快速开始</h4>
+    <div class="g-quick">
+      <button class="try-btn" data-ex="(1 + 2) * 3 / 4"><span>(1 + 2) * 3 / 4</span><span class="g-desc">四则运算</span></button>
+      <button class="try-btn" data-ex="√16"><span>√16</span><span class="g-desc">平方根</span></button>
+      <button class="try-btn" data-ex="3 √ 27"><span>3 √ 27</span><span class="g-desc">开方</span></button>
+      <button class="try-btn" data-ex="100 + 10%"><span>100 + 10%</span><span class="g-desc">百分号</span></button>
+      <button class="try-btn" data-ex="单价 = 15.5"><span>单价 = 15.5</span><span class="g-desc">变量</span></button>
+      <button class="try-btn" data-ex="总价 = 单价 * 100"><span>总价 = 单价 * 100</span><span class="g-desc">变量参与计算</span></button>
+      <button class="try-btn" data-ex="5 kg -> 斤"><span>5 kg -&gt; 斤</span><span class="g-desc">单位换算</span></button>
+      <button class="try-btn" data-ex="100 USD -> CNY"><span>100 USD -&gt; CNY</span><span class="g-desc">汇率换算</span></button>
+      <button class="try-btn" data-ex="2025/10/01 + 30 天"><span>2025/10/01 + 30 天</span><span class="g-desc">日期加天数</span></button>
+      <button class="try-btn" data-ex="2025/10/01 - 2024/10/01"><span>2025/10/01 - 2024/10/01</span><span class="g-desc">日期相减</span></button>
+    </div>
+  </div>
+
+  <div class="g-sec">
+    <h4>加减乘除</h4>
+    <p>逐行写下加减乘除、乘方和开方，<b>不按回车、不打等号</b>，右边就出结果；开方的 <code>√</code> 可点底栏的「√ 根号」插入。也支持 <code>sum</code>、<code>avg</code>、<code>round</code>、<code>min</code>、<code>max</code>、<code>pow</code> 等函数。</p>
+    <div class="g-ex">
+      <button class="try-btn" data-ex="(1200 - 350) / 4">(1200 - 350) / 4</button>
+      <button class="try-btn" data-ex="2 ^ 10">2 ^ 10</button>
+      <button class="try-btn" data-ex="√16 + 3 √ 27">√16 + 3 √ 27</button>
+    </div>
+  </div>
+
+  <div class="g-sec">
+    <h4>% 百分号</h4>
+    <p>SimbaCalc 支持两种百分号规则，可在「设置」&gt;「百分号计算」里切换：<b>标准数学</b>下 <code>100 + 10% = 100.10</code>（把 10% 当 0.1），<b>商务会计</b>下 <code>100 + 10% = 110.00</code>（按原价增加 10%）。</p>
+    <div class="g-ex">
+      <button class="try-btn" data-ex="100 + 10%">100 + 10%</button>
+      <button class="try-btn" data-ex="200 - 15%">200 - 15%</button>
+    </div>
+  </div>
+
+  <div class="g-sec">
+    <h4>变量</h4>
+    <p>给数字起个名字，后面随时引用：<code>单价 = 15.5</code>、<code>总价 = 单价 * 100</code>。改动「单价」后，用到它的结果会自动同步更新。左侧算式与右侧公式中的<b>变量名显示为蓝色</b>，过程数字不高亮。变量按顺序生效，同一名称再次赋值只影响后面的行。</p>
+    <div class="g-ex">
+      <button class="try-btn" data-ex="房租 = 2800">房租 = 2800</button>
+      <button class="try-btn" data-ex="水电 = 260">水电 = 260</button>
+      <button class="try-btn" data-ex="每月合计 = 房租 + 水电">每月合计 = 房租 + 水电</button>
+    </div>
+  </div>
+
+  <div class="g-sec">
+    <h4>备注</h4>
+    <p>可以在符号 <code>;</code> <code>#</code> <code>；</code> 后添加备注信息，这些内容不参与计算；<code>#</code> 开头的整行也是备注，可以当小标题。备注以灰色显示。</p>
+    <div class="g-ex">
+      <button class="try-btn" data-ex="成本 = 4560 ; 12月A批采购">成本 = 4560 ; 说明</button>
+      <button class="try-btn" data-ex="收入 = 7080 # 已开票">收入 = 7080 # 说明</button>
+      <button class="try-btn" data-ex="# 本月开销汇总"># 整行备注</button>
+    </div>
+  </div>
+
+  <div class="g-sec">
+    <h4>单位换算</h4>
+    <p>写上单位，用 <code>-&gt;</code> 换成另一种单位，括号里可以先算再换；可点底栏的「→ 换算」插入 <code>-&gt;</code>。</p>
+    <div class="g-ex">
+      <button class="try-btn" data-ex="5 kg -> 斤">5 kg -&gt; 斤</button>
+      <button class="try-btn" data-ex="(2 + 3) kg -> 磅">(2 + 3) kg -&gt; 磅</button>
+      <button class="try-btn" data-ex="2 小时 -> 分钟">2 小时 -&gt; 分钟</button>
+    </div>
+    <p style="margin-top:12px"><b>多种写法</b>：单位符号和中文名可以混用，例如 <code>35 kg</code>、<code>35 公斤</code>、<code>35 千克</code> 换算结果一致。</p>
+    <details class="g-details"><summary>支持的单位</summary><div class="g-tbl"><table>
+      <tr><th>类别</th><th>写法</th></tr>
+      <tr><td>重量</td><td>吨 <code>t</code>；千克 <code>kg</code> <code>公斤</code>；克 <code>g</code>；毫克 <code>mg</code>；磅 <code>lb</code>；盎司 <code>oz</code>；斤 <code>jin</code>（500 克）；两 <code>liang</code>（50 克）</td></tr>
+      <tr><td>长度</td><td>千米 <code>km</code> <code>公里</code>；米 <code>m</code>；分米 <code>dm</code>；厘米 <code>cm</code> <code>公分</code>；毫米 <code>mm</code>；英寸 <code>in</code>；英尺 <code>ft</code>；英里 <code>mi</code>；里 <code>li</code>（500 米）；尺 <code>chi</code>（1/3 米）；寸 <code>cun</code>（1/30 米）</td></tr>
+      <tr><td>面积</td><td>平方千米 <code>km2</code>；平方米 <code>m2</code>；亩（约 666.67 平方米）；公顷 <code>ha</code></td></tr>
+      <tr><td>体积</td><td>立方米 <code>m3</code>；升 <code>l</code>；毫升 <code>ml</code>；加仑（美制）<code>gal</code></td></tr>
+      <tr><td>时长</td><td>年 <code>yr</code>（按 365 天）；周 <code>wk</code> <code>星期</code> <code>礼拜</code>；天 <code>d</code>；小时 <code>h</code>；分钟 <code>min</code>；秒 <code>s</code></td></tr>
+      <tr><td>其他</td><td>温度 <code>C</code> <code>F</code> <code>K</code>；数据 <code>B</code> <code>KB</code> <code>MB</code> <code>GB</code> <code>TB</code>；速度 <code>m/s</code> <code>km/h</code> <code>mph</code> <code>节</code></td></tr>
+    </table></div></details>
+  </div>
+
+  <div class="g-sec">
+    <h4>日期 &amp; 时长</h4>
+    <p>日期的书写与显示顺序可在「设置」&gt;「日期格式」里修改；点底栏「插入今日」「插入时间」可快速填入当前日期或时间。支持日期加减天数/小时、两日期相减，以及纯时间推算。</p>
+    <div class="g-ex">
+      <button class="try-btn" data-ex="2025/10/01 + 30 天">2025/10/01 + 30 天</button>
+      <button class="try-btn" data-ex="2025/10/01 - 2024/10/01">2025/10/01 - 2024/10/01</button>
+      <button class="try-btn" data-ex="9:30 + 8小时20分钟">9:30 + 8小时20分钟</button>
+    </div>
+  </div>
+
+  <div class="g-sec">
+    <h4>汇率换算</h4>
+    <p>写上金额和货币，用 <code>-&gt;</code> 换成另一种货币。汇率来自 <b>ExchangeRate-API</b>：在「设置」&gt;「汇率清单」下点「从 ExchangeRate-API 更新」即可联网刷新并查看更新时间，也可手动填写；<b>汇率仅供参考，请以银行或官方汇率为准</b>。</p>
+    <div class="g-ex">
+      <button class="try-btn" data-ex="100 USD -> CNY">100 USD -&gt; CNY</button>
+      <button class="try-btn" data-ex="150 美元 -> 人民币">150 美元 -&gt; 人民币</button>
+      <button class="try-btn" data-ex="$100 -> CNY">$100 -&gt; CNY</button>
+    </div>
+    <p style="margin-top:12px"><b>多种写法</b>：货币代码、中文名和符号等价，例如 <code>USD</code>、<code>美元</code>、<code>$</code> 换算结果一致。</p>
+    <details class="g-details"><summary>常用货币（代码 / 符号 / 中文名）</summary><div class="g-tbl"><table>
+      <tr><th>代码</th><th>符号</th><th>中文名</th></tr>
+      <tr><td><code>USD</code></td><td>$ US$</td><td>美元 美金 美刀</td></tr>
+      <tr><td><code>CNY</code></td><td>CN¥ RMB ¥ ￥</td><td>人民币 元 块 圆</td></tr>
+      <tr><td><code>EUR</code></td><td>€</td><td>欧元</td></tr>
+      <tr><td><code>GBP</code></td><td>£</td><td>英镑</td></tr>
+      <tr><td><code>JPY</code></td><td>JP¥</td><td>日元 日圆</td></tr>
+      <tr><td><code>HKD</code></td><td>HK$</td><td>港币 港元</td></tr>
+      <tr><td><code>MOP</code></td><td>MOP$</td><td>澳门币 澳门元</td></tr>
+      <tr><td><code>TWD</code></td><td>NT$</td><td>新台币 台币</td></tr>
+      <tr><td><code>KRW</code></td><td>₩</td><td>韩元 韩币</td></tr>
+      <tr><td><code>SGD</code></td><td>S$</td><td>新加坡元 新币</td></tr>
+      <tr><td><code>AUD</code></td><td>A$ AU$</td><td>澳元 澳大利亚元</td></tr>
+      <tr><td><code>NZD</code></td><td>NZ$</td><td>纽元 新西兰元</td></tr>
+      <tr><td><code>CAD</code></td><td>C$ CA$</td><td>加元 加拿大元</td></tr>
+      <tr><td><code>CHF</code></td><td></td><td>瑞士法郎 法郎</td></tr>
+      <tr><td><code>THB</code></td><td>฿</td><td>泰铢</td></tr>
+      <tr><td><code>MYR</code></td><td>RM</td><td>马来西亚林吉特 马币</td></tr>
+      <tr><td><code>IDR</code></td><td>Rp</td><td>印尼盾</td></tr>
+      <tr><td><code>PHP</code></td><td>₱</td><td>菲律宾比索</td></tr>
+      <tr><td><code>VND</code></td><td>₫</td><td>越南盾</td></tr>
+      <tr><td><code>INR</code></td><td>₹</td><td>印度卢比</td></tr>
+      <tr><td><code>RUB</code></td><td>₽</td><td>卢布 俄罗斯卢布</td></tr>
+      <tr><td><code>AED</code> / <code>SAR</code> / <code>TRY</code> / <code>BRL</code> / <code>MXN</code> / <code>PLN</code> / <code>SEK</code> / <code>NOK</code> / <code>DKK</code> / <code>ZAR</code> / <code>ILS</code> / <code>UAH</code> / <code>NGN</code> / <code>KZT</code></td><td></td><td>阿联酋迪拉姆、沙特里亚尔、土耳其里拉、巴西雷亚尔、墨西哥比索、波兰兹罗提、瑞典/挪威/丹麦克朗、南非兰特、以色列新谢克尔、乌克兰格里夫纳、尼日利亚奈拉、哈萨克斯坦坚戈</td></tr>
+    </table></div></details>
+    <details class="g-details"><summary>其余货币代码（联网更新汇率后可用）</summary><div class="g-codes">AFN ALL AMD ANG AOA ARS AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BSD BTN BWP BYN BZD CDF CLF CLP CNH COP CRC CUP CVE CZK DJF DOP DZD EGP ERN ETB FJD FKP FOK GEL GGP GHS GIP GMD GNF GTQ GYD HNL HRK HTG HUF IMP IQD IRR ISK JEP JMD JOD KES KGS KHR KID KMF KWD KYD LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MRU MUR MVR MWK MZN NAD NIO NPR OMR PAB PEN PGK PKR PYG QAR RON RSD RWF SBD SCR SDG SHP SLE SLL SOS SRD SSP STN SYP SZL TJS TMT TND TOP TTD TVD TZS UGX UYU UZS VES VUV WST XAF XCD XCG XDR XOF XPF YER ZMW ZWG ZWL</div></details>
+  </div>
+
+  <div class="g-sec">
+    <h4>本地版使用提示</h4>
+    <p><b>单击结果</b>复制结果值；<b>双击变量行的结果</b>把变量名插入当前算式；顶栏「ƒ 变量」可查看与插入全部变量。彩色标签切换稿纸（双击重命名），<code>Enter</code> 换行、<code>↑↓</code> 移动、空行 <code>Backspace</code> 删除。所有数据仅保存在本机浏览器。通过网页地址（https 或本机 localhost）打开时，可点顶栏「⤓ 安装到桌面」或浏览器地址栏的安装图标，把它装成桌面应用：独立窗口、无地址栏，首次联网打开后<b>断网也能继续计算和查看</b>（汇率更新需联网，离线沿用上次汇率或内置汇率）。可点顶栏「导出 PDF」，在弹窗中勾选单张、多张或全选稿纸后导出为 A4 PDF 文档（PDF 中变量为蓝色、单位为琥珀色、结果为绿色）；无账号、无广告。</p>
+  </div>
+</section>
+<div class="toast" id="toast"></div>
+<div class="mask dlg-mask" id="dlgMask"></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <h3 id="dlgTitle"></h3>
+  <p id="dlgMsg"></p>
+  <div class="dlg-body" id="dlgBody"></div>
+  <input class="dlg-input" id="dlgInput" type="text" spellcheck="false" autocomplete="off">
+  <div class="dlg-actions">
+    <button class="btn" id="dlgCancel">取消</button>
+    <button class="btn primary" id="dlgOk">确定</button>
+  </div>
+</div>
+
+<script>
+/* ========== 数据：单位与汇率 ========== */
+const UNIT_CATS = {
+  length:{base:'m',map:{
+    'm':1,'米':1,'meter':1,'metre':1,'dm':0.1,'分米':0.1,'cm':0.01,'厘米':0.01,'公分':0.01,'mm':0.001,'毫米':0.001,
+    'km':1000,'千米':1000,'公里':1000,'in':0.0254,'英寸':0.0254,'inch':0.0254,
+    'ft':0.3048,'英尺':0.3048,'foot':0.3048,'yd':0.9144,'码':0.9144,'yard':0.9144,
+    'mi':1609.344,'英里':1609.344,'mile':1609.344,'里':500,'li':500,'华里':500,'丈':3.333333333,
+    '尺':0.333333333,'chi':0.333333333,'寸':0.033333333,'cun':0.033333333,'海里':1852,'nmi':1852
+  }},
+  mass:{base:'kg',map:{
+    'kg':1,'千克':1,'公斤':1,'g':0.001,'克':0.001,'mg':0.000001,'毫克':0.000001,
+    't':1000,'吨':1000,'斤':0.5,'jin':0.5,'市斤':0.5,'两':0.05,'liang':0.05,
+    '磅':0.45359237,'lb':0.45359237,'lbs':0.45359237,'盎司':0.028349523,'oz':0.028349523,
+    '克拉':0.0002,'ct':0.0002
+  }},
+  area:{base:'m2',map:{
+    'm2':1,'㎡':1,'平方米':1,'cm2':0.0001,'平方厘米':0.0001,'km2':1000000,'平方千米':1000000,'平方公里':1000000,
+    '亩':666.6666667,'公顷':10000,'ha':10000,'平方英尺':0.09290304,'ft2':0.09290304,
+    '英亩':4046.856422,'acre':4046.856422
+  }},
+  volume:{base:'l',map:{
+    'l':1,'L':1,'升':1,'ml':0.001,'毫升':0.001,'gal':3.785411784,'加仑':3.785411784,
+    'qt':0.946352946,'夸脱':0.946352946,'pt':0.473176473,'品脱':0.473176473,
+    '立方英尺':28.316846592,'ft3':28.316846592,'m3':1000,'立方米':1000
+  }},
+  data:{base:'B',map:{
+    'B':1,'字节':1,'KB':1024,'MB':1048576,'GB':1073741824,'TB':1099511627776,
+    'bit':0.125,'比特':0.125,'Kb':128,'Mb':131072,'Gb':134217728
+  }},
+  speed:{base:'m/s',map:{
+    'm/s':1,'km/h':0.277777778,'公里/小时':0.277777778,'kph':0.277777778,
+    'mph':0.44704,'英里/小时':0.44704,'节':0.514444444,'kn':0.514444444
+  }},
+  time:{base:'s',map:{
+    's':1,'秒':1,'min':60,'分钟':60,'h':3600,'小时':3600,'d':86400,'天':86400,'日':86400,
+    'wk':604800,'周':604800,'星期':604800,'礼拜':604800,'yr':31536000,'年':31536000
+  }}
+};
+// rate = 1 单位外币折合多少人民币（离线参考快照）
+const CURRENCY_BASE = {
+  CNY:{n:['人民币','元','中国元','RMB','CNY','¥'],s:'¥',r:1},
+  USD:{n:['美元','美金','USD','$'],s:'$',r:7.12},
+  HKD:{n:['港币','港元','HKD','HK$'],s:'HK$',r:0.914},
+  EUR:{n:['欧元','EUR','€'],s:'€',r:7.72},
+  GBP:{n:['英镑','GBP','£'],s:'£',r:9.05},
+  JPY:{n:['日元','JPY','¥J'],s:'¥',r:0.0472},
+  KRW:{n:['韩元','KRW','₩'],s:'₩',r:0.0052},
+  TWD:{n:['新台币','台币','TWD','NT$'],s:'NT$',r:0.226},
+  MOP:{n:['澳门元','澳币','MOP'],s:'MOP$',r:0.887},
+  SGD:{n:['新加坡元','新币','SGD','S$'],s:'S$',r:5.32},
+  AUD:{n:['澳元','AUD','A$'],s:'A$',r:4.68},
+  CAD:{n:['加元','CAD','C$'],s:'C$',r:5.12},
+  CHF:{n:['瑞士法郎','CHF'],s:'CHF',r:8.05},
+  NZD:{n:['新西兰元','NZD'],s:'NZ$',r:4.24},
+  THB:{n:['泰铢','THB','฿'],s:'฿',r:0.212},
+  MYR:{n:['马来西亚林吉特','马币','MYR','RM'],s:'RM',r:1.62},
+  IDR:{n:['印尼盾','IDR','Rp'],s:'Rp',r:0.00045},
+  PHP:{n:['菲律宾比索','PHP','₱'],s:'₱',r:0.126},
+  VND:{n:['越南盾','VND','₫'],s:'₫',r:0.00028},
+  INR:{n:['印度卢比','INR','₹'],s:'₹',r:0.0835},
+  RUB:{n:['俄罗斯卢布','RUB','₽'],s:'₽',r:0.088},
+  AED:{n:['阿联酋迪拉姆','AED'],s:'AED',r:1.94},
+  SAR:{n:['沙特里亚尔','SAR'],s:'SAR',r:1.90},
+  TRY:{n:['土耳其里拉','TRY','₺'],s:'₺',r:0.205},
+  BRL:{n:['巴西雷亚尔','BRL','R$'],s:'R$',r:1.28},
+  MXN:{n:['墨西哥比索','MXN'],s:'MX$',r:0.36},
+  ZAR:{n:['南非兰特','ZAR'],s:'R',r:0.39},
+  SEK:{n:['瑞典克朗','SEK'],s:'kr',r:0.68},
+  NOK:{n:['挪威克朗','NOK'],s:'kr',r:0.67},
+  DKK:{n:['丹麦克朗','DKK'],s:'kr',r:1.03},
+  PLN:{n:['波兰兹罗提','PLN'],s:'zł',r:1.82},
+  CZK:{n:['捷克克朗','CZK'],s:'Kč',r:0.30},
+  HUF:{n:['匈牙利福林','HUF'],s:'Ft',r:0.0195},
+  ILS:{n:['以色列新谢克尔','ILS'],s:'₪',r:1.95},
+  EGP:{n:['埃及镑','EGP'],s:'E£',r:0.145},
+  NGN:{n:['尼日利亚奈拉','NGN'],s:'₦',r:0.0046},
+  KES:{n:['肯尼亚先令','KES'],s:'KSh',r:0.055},
+  PKR:{n:['巴基斯坦卢比','PKR'],s:'₨',r:0.0255},
+  BDT:{n:['孟加拉塔卡','BDT'],s:'৳',r:0.059},
+  LKR:{n:['斯里兰卡卢比','LKR'],s:'Rs',r:0.024},
+  MMK:{n:['缅甸元','MMK'],s:'K',r:0.0034},
+  KHR:{n:['柬埔寨瑞尔','KHR'],s:'៛',r:0.00175},
+  LAK:{n:['老挝基普','LAK'],s:'₭',r:0.00033},
+  MNT:{n:['蒙古图格里克','MNT'],s:'₮',r:0.0021},
+  KZT:{n:['哈萨克斯坦坚戈','KZT'],s:'₸',r:0.015},
+  UZS:{n:['乌兹别克斯坦苏姆','UZS'],s:"so'm",r:0.00058},
+  GEL:{n:['格鲁吉亚拉里','GEL'],s:'₾',r:2.62},
+  AMD:{n:['亚美尼亚德拉姆','AMD'],s:'֏',r:0.018},
+  AZN:{n:['阿塞拜疆马纳特','AZN'],s:'₼',r:4.19},
+  ISK:{n:['冰岛克朗','ISK'],s:'kr',r:0.052},
+  RON:{n:['罗马尼亚列伊','RON'],s:'lei',r:1.55},
+  BGN:{n:['保加利亚列弗','BGN'],s:'лв',r:3.95},
+  HRK:{n:['克罗地亚库纳','HRK'],s:'kn',r:1.02},
+  UAH:{n:['乌克兰格里夫纳','UAH'],s:'₴',r:0.17},
+  ARS:{n:['阿根廷比索','ARS'],s:'AR$',r:0.0068},
+  CLP:{n:['智利比索','CLP'],s:'CL$',r:0.0074},
+  COP:{n:['哥伦比亚比索','COP'],s:'CO$',r:0.0017},
+  PEN:{n:['秘鲁索尔','PEN'],s:'S/',r:1.90},
+  UYU:{n:['乌拉圭比索','UYU'],s:'$U',r:0.18},
+  TND:{n:['突尼斯第纳尔','TND'],s:'DT',r:2.32},
+  MAD:{n:['摩洛哥迪拉姆','MAD'],s:'DH',r:0.71},
+  JOD:{n:['约旦第纳尔','JOD'],s:'JD',r:10.05},
+  QAR:{n:['卡塔尔里亚尔','QAR'],s:'QR',r:1.96},
+  KWD:{n:['科威特第纳尔','KWD'],s:'KD',r:23.2},
+  BHD:{n:['巴林第纳尔','BHD'],s:'BD',r:18.9},
+  OMR:{n:['阿曼里亚尔','OMR'],s:'OMR',r:18.5},
+  IQD:{n:['伊拉克第纳尔','IQD'],s:'IQD',r:0.0054},
+  IRR:{n:['伊朗里亚尔','IRR'],s:'﷼',r:0.000017},
+  SYP:{n:['叙利亚镑','SYP'],s:'£S',r:0.00055},
+  LBP:{n:['黎巴嫩镑','LBP'],s:'L£',r:0.000079},
+  XAU:{n:['黄金盎司','金','XAU'],s:'XAU',r:62500},
+  XAG:{n:['白银盎司','银','XAG'],s:'XAG',r:720}
+};
+const SYMBOL_CURRENCY = {'$':'USD','¥':'CNY','￥':'CNY','€':'EUR','£':'GBP','₩':'KRW','฿':'THB','₹':'INR','₽':'RUB','₺':'TRY','₪':'ILS','₱':'PHP','₫':'VND','₴':'UAH'};
+let currencyRates = JSON.parse(JSON.stringify(CURRENCY_BASE));
+const ALIAS = {};
+function buildAlias(){
+  for(const [code,info] of Object.entries(currencyRates)){
+    ALIAS[code.toLowerCase()] = {kind:'currency',code};
+    for(const n of info.n) ALIAS[n.toLowerCase()] = {kind:'currency',code};
+    if(info.s) ALIAS[info.s.toLowerCase()] = {kind:'currency',code:code==='JPY'?'JPY':code};
+  }
+  for(const [cat,obj] of Object.entries(UNIT_CATS)){
+    for(const key of Object.keys(obj.map)) ALIAS[key.toLowerCase()] = {kind:'unit',cat,key:key.toLowerCase()};
+  }
+  ALIAS['c']={kind:'temp',scale:'C'}; ALIAS['f']={kind:'temp',scale:'F'}; ALIAS['k']={kind:'temp',scale:'K'};
+  ALIAS['摄氏度']={kind:'temp',scale:'C'}; ALIAS['华氏度']={kind:'temp',scale:'F'}; ALIAS['开尔文']={kind:'temp',scale:'K'};
+}
+buildAlias();
+/* 汇率数据源：ExchangeRate-API（v6 优先，v4 备用）；接口返回「1 CNY = X 外币」 */
+function fmtApiTime(s){
+  if(!s) return new Date().toLocaleString('zh-CN',{hour12:false});
+  const d=new Date(s);
+  return isNaN(d)?String(s):d.toLocaleString('zh-CN',{hour12:false});
+}
+const RATE_SOURCES=[
+  {name:'ExchangeRate-API',url:'https://open.er-api.com/v6/latest/CNY',pick:d=>d.result==='success'?d.rates:null,date:d=>fmtApiTime(d.time_last_update_utc)},
+  {name:'ExchangeRate-API v4',url:'https://api.exchangerate-api.com/v4/latest/CNY',pick:d=>d.rates,date:d=>fmtApiTime(d.time_last_update_utc||d.date)}
+];
+function applyRates(table){
+  let n=0;
+  const upper={};for(const [k,v] of Object.entries(table))upper[k.toUpperCase()]=v;
+  for(const [code,info] of Object.entries(currencyRates)){
+    const v=upper[code];
+    if(v&&isFinite(v)&&v>0){info.r=1/v;n++}
+  }
+  // 联网成功后自动登记接口提供的其余币种，便于直接用代码换算
+  for(const [code,v] of Object.entries(upper)){
+    if(!currencyRates[code]&&/^[A-Z]{3}$/.test(code)&&isFinite(v)&&v>0){
+      currencyRates[code]={n:[code],s:'',r:1/v};n++;
+    }
+  }
+  return n;
+}
+function snapshotRates(){
+  const o={};for(const [code,info] of Object.entries(currencyRates))o[code]=info.r;return o;
+}
+async function fetchJsonTimeout(url,ms){
+  const ctrl=new AbortController();
+  const t=setTimeout(()=>ctrl.abort(),ms);
+  try{
+    const r=await fetch(url,{signal:ctrl.signal,cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return await r.json();
+  } finally {clearTimeout(t)}
+}
+function resolveAliases(token){
+  if(!token) return null;
+  const t = String(token).trim().toLowerCase();
+  return ALIAS[t] || null;
+}
+function convertValue(val,from,to){
+  if(!from) from = inferDefaultFrom(to);
+  if(!from || !to) throw new Error('缺少单位或币种');
+  if(from.kind==='currency' && to.kind==='currency'){
+    const rf = currencyRates[from.code]?.r, rt = currencyRates[to.code]?.r;
+    if(!rf||!rt) throw new Error('未收录的币种');
+    return val * rf / rt;
+  }
+  if(from.kind==='unit' && to.kind==='unit'){
+    if(from.cat!==to.cat) throw new Error('不同类别的单位不能换算');
+    const f = UNIT_CATS[from.cat].map[from.key], t = UNIT_CATS[to.cat].map[to.key];
+    return val * f / t;
+  }
+  if(from.kind==='temp' && to.kind==='temp'){
+    let c;
+    if(from.scale==='C') c=val; else if(from.scale==='F') c=(val-32)*5/9; else c=val-273.15;
+    if(to.scale==='C') return c; if(to.scale==='F') return c*9/5+32; return c+273.15;
+  }
+  throw new Error('货币与长度/重量等单位不能互转');
+}
+function inferDefaultFrom(to){
+  if(!to) return null;
+  if(to.kind==='currency') return {kind:'currency',code:'CNY'};
+  if(to.kind==='unit') return {kind:'unit',cat:to.cat,key:UNIT_CATS[to.cat].base};
+  if(to.kind==='temp') return {kind:'temp',scale:'C'};
+  return null;
+}
+
+/* ========== 表达式求值（递归下降，无 eval） ========== */
+const FUNCS = {
+  sqrt:x=>Math.sqrt(x), cbrt:x=>Math.cbrt(x), abs:x=>Math.abs(x),
+  round:x=>Math.round(x), floor:x=>Math.floor(x), ceil:x=>Math.ceil(x),
+  exp:x=>Math.exp(x), log:x=>Math.log10(x), ln:x=>Math.log(x),
+  sin:x=>Math.sin(x), cos:x=>Math.cos(x), tan:x=>Math.tan(x),
+  pow:(a,b)=>Math.pow(a,b), min:(...a)=>Math.min(...a), max:(...a)=>Math.max(...a),
+  sum:(...a)=>a.reduce((s,x)=>s+x,0), avg:(...a)=>a.reduce((s,x)=>s+x,0)/a.length,
+  nthroot:(n,x)=>Math.pow(x,1/n)
+};
+const CONSTS = {pi:Math.PI,'π':Math.PI,e:Math.E};
+const isLetter = ch => /[\p{L}_]/u.test(ch);
+const isDigit = ch => /[0-9]/.test(ch);
+
+function tokenize(src){
+  const s = src.replace(/×/g,'*').replace(/÷/g,'/').replace(/（/g,'(').replace(/）/g,')')
+              .replace(/，/g,',').replace(/−/g,'-').replace(/√/g,'√');
+  const out=[]; let i=0;
+  while(i<s.length){
+    const ch=s[i];
+    if(/\s/.test(ch)){i++;continue}
+    if(isDigit(ch)||(ch==='.'&&isDigit(s[i+1]))){
+      let j=i; while(j<s.length&&(isDigit(s[j])||s[j]==='.')) j++;
+      out.push({t:'num',v:parseFloat(s.slice(i,j))}); i=j; continue;
+    }
+    if(isLetter(ch)){
+      let j=i; while(j<s.length&&(isLetter(s[j])||isDigit(s[j]))) j++;
+      out.push({t:'id',v:s.slice(i,j)}); i=j; continue;
+    }
+    if(ch==='√'){out.push({t:'sqrt'});i++;continue}
+    if('+-*/^%(),'.includes(ch)){out.push({t:ch});i++;continue}
+    throw new Error('无法识别的字符: '+ch);
+  }
+  return out;
+}
+function parseExpr(src, ctx){
+  const toks = tokenize(src);
+  let p=0;
+  const peek=()=>toks[p];
+  const take=()=>toks[p++];
+  const wrap=v=>({v, pct:undefined});
+  function parseAdd(){
+    let left=parseMul();
+    while(peek()&&(peek().t==='+'||peek().t==='-')){
+      const op=take().t, right=parseMul();
+      if(ctx.settings.percentMode==='business' && right.pct!==undefined){
+        const d=left.v*right.pct/100;
+        left=wrap(op==='+'?left.v+d:left.v-d);
+      } else left=wrap(op==='+'?left.v+right.v:left.v-right.v);
+    }
+    return left;
+  }
+  function parseMul(){
+    let left=parsePow();
+    while(peek()&&(peek().t==='*'||peek().t==='/')){
+      const op=take().t, right=parsePow();
+      if(op==='/'&&right.v===0) throw new Error('除数不能为 0');
+      left=wrap(op==='*'?left.v*right.v:left.v/right.v);
+    }
+    return left;
+  }
+  function parsePow(){
+    let left=parseUnary();
+    if(peek()&&peek().t==='^'){take();const right=parsePow();left=wrap(Math.pow(left.v,right.v))}
+    return left;
+  }
+  function parseUnary(){
+    if(peek()&&peek().t==='+'){take();return parseUnary()}
+    if(peek()&&peek().t==='-'){take();const r=parseUnary();return {v:-r.v,pct:r.pct!==undefined?-r.pct:undefined}}
+    if(peek()&&peek().t==='sqrt'){take();const r=parsePow();return wrap(Math.sqrt(r.v))}
+    return parsePostfix();
+  }
+  function parsePostfix(){
+    let r=parsePrimary();
+    while(peek()&&peek().t==='%'){
+      take(); r={v:r.v/100, pct:r.v};
+    }
+    return r;
+  }
+  function parsePrimary(){
+    const t=peek(); if(!t) throw new Error('算式不完整');
+    if(t.t==='num'){
+      take();
+      // 支持 3√27 表示立方根
+      if(peek()&&peek().t==='sqrt'){take();const rad=parsePow();return wrap(Math.pow(rad.v,1/t.v))}
+      return wrap(t.v);
+    }
+    if(t.t==='('){take();const r=parseAdd();if(!peek()||take().t!==')')throw new Error('括号不匹配');return r}
+    if(t.t==='id'){
+      take(); const name=t.v.toLowerCase();
+      if(peek()&&peek().t==='('){
+        if(!FUNCS[name]) throw new Error('未知函数: '+t.v);
+        take(); const args=[];
+        if(!(peek()&&peek().t===')')){
+          args.push(parseAdd().v);
+          while(peek()&&peek().t===','){take();args.push(parseAdd().v)}
+        }
+        if(!peek()||take().t!==')') throw new Error('函数括号不匹配');
+        return wrap(FUNCS[name](...args));
+      }
+      if(name==='pi'||name==='π'||name==='e') return wrap(CONSTS[name]);
+      const val=ctx.getVar(t.v);
+      if(typeof val.value!=='number') throw new Error('变量 '+t.v+' 不是数值');
+      return wrap(val.value);
+    }
+    throw new Error('意外的符号: '+t.v);
+  }
+  const res=parseAdd();
+  if(p<toks.length) throw new Error('多余的符号: '+toks[p].v);
+  return res.v;
+}
+
+/* ========== 日期 / 时长计算 ========== */
+const DATE_RE=/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/g;
+const DUR_RE=/(\d+(?:\.\d+)?)\s*(年|月|周|天|日|小时|时|分钟|分|秒|years?|months?|weeks?|days?|hours?|minutes?|seconds?)/gi;
+function parseDateMatch(m){
+  const [_,y,mo,d,h,mi,s]=m;
+  return new Date(+y,+mo-1,+d,+(h||0),+(mi||0),+(s||0));
+}
+function fmtDate(dt,settings){
+  const p=n=>String(n).padStart(2,'0');
+  const d=settings.dateFormat==='YYYY-MM-DD'?`${dt.getFullYear()}-${p(dt.getMonth()+1)}-${p(dt.getDate())}`:`${dt.getFullYear()}/${p(dt.getMonth()+1)}/${p(dt.getDate())}`;
+  const hasTime=dt.getHours()||dt.getMinutes()||dt.getSeconds();
+  const wk='周'+'日一二三四五六'[dt.getDay()];
+  return `${hasTime?`${d} ${p(dt.getHours())}:${p(dt.getMinutes())}:${p(dt.getSeconds())}`:d} (${wk})`;
+}
+function addDuration(dt,amount,unit){
+  const r=new Date(dt.getTime());
+  const u=unit.toLowerCase();
+  if(u==='年'||u.startsWith('year')){r.setFullYear(r.getFullYear()+amount);return r}
+  if(u==='月'||u.startsWith('month')){const day=r.getDate();r.setDate(1);r.setMonth(r.getMonth()+amount);const last=new Date(r.getFullYear(),r.getMonth()+1,0).getDate();r.setDate(Math.min(day,last));return r}
+  const ms={'周':7*86400000,'天':86400000,'日':86400000,'小时':3600000,'时':3600000,'分钟':60000,'分':60000,'秒':1000};
+  let mult=ms[u];
+  if(mult===undefined){if(u.startsWith('week'))mult=7*86400000;else if(u.startsWith('day'))mult=86400000;else if(u.startsWith('hour'))mult=3600000;else if(u.startsWith('minute'))mult=60000;else if(u.startsWith('second'))mult=1000}
+  if(mult===undefined) throw new Error('未知时长单位: '+unit);
+  return new Date(r.getTime()+amount*mult);
+}
+function applyDurationChain(dt,rest){
+  if(!rest) return dt;
+  let pos=0, matched=0;
+  const re=/([\s]*)([+\-]?)\s*(\d+(?:\.\d+)?)\s*(年|月|周|天|日|小时|时|分钟|分|秒|years?|months?|weeks?|days?|hours?|minutes?|seconds?)/gi;
+  let m;
+  while((m=re.exec(rest))!==null){
+    if(m.index!==pos && rest.slice(pos,m.index).trim()!=='') throw new Error('日期算式格式有误');
+    dt=addDuration(dt,(m[3]*1)*(m[2]==='-'?-1:1),m[4]);
+    pos=m.index+m[0].length; matched++;
+  }
+  if(!matched || rest.slice(pos).trim()!=='') throw new Error('日期算式格式有误');
+  return dt;
+}
+function tryDateCalc(expr,settings){
+  const dates=[...expr.matchAll(DATE_RE)];
+  if(dates.length===2){
+    const between=expr.slice(dates[0].index+dates[0][0].length,dates[1].index).trim();
+    if(between==='-'||between==='—'||between==='~'){
+      const a=parseDateMatch(dates[0]),b=parseDateMatch(dates[1]);
+      const diff=Math.abs(b-a)/1000;
+      const days=diff/86400;
+      const txt=Number.isInteger(days)?`${days} 天（${days*24} 小时）`:`${(diff/3600).toFixed(2)} 小时（${days.toFixed(2)} 天）`;
+      return {value:days,display:txt,isDate:true};
+    }
+  }
+  if(dates.length===1 && dates[0].index===0){
+    const dt=applyDurationChain(parseDateMatch(dates[0]),expr.slice(dates[0][0].length).trim());
+    return {value:dt.getTime(),display:fmtDate(dt,settings),isDate:true};
+  }
+  if(!dates.length){
+    const tm=expr.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(.*)$/);
+    if(tm && (+tm[1]<=23) && (+tm[2]<=59)){
+      const dt=new Date(2000,0,1,+tm[1],+tm[2],+(tm[3]||0));
+      const r=applyDurationChain(dt,(tm[4]||'').trim());
+      const p=n=>String(n).padStart(2,'0');
+      return {value:r.getTime(),display:`${p(r.getHours())}:${p(r.getMinutes())}:${p(r.getSeconds())}`,isDate:true};
+    }
+  }
+  return null;
+}
+
+/* ========== 行解析与求值 ========== */
+const RESERVED=new Set(Object.keys(FUNCS).concat(Object.keys(CONSTS)).concat(['pi','e']));
+function stripComment(line){
+  const marks=[';','；','#'];
+  let idx=-1;
+  for(const m of marks){const p=line.indexOf(m);if(p>=0&&(idx<0||p<idx))idx=p}
+  return idx<0?{code:line.trim(),note:''}:{code:line.slice(0,idx).trim(),note:line.slice(idx+1).trim()};
+}
+function splitConversion(code){
+  const idx=code.indexOf('->')>=0?code.indexOf('->'):code.indexOf('→');
+  if(idx<0) return {left:code,target:null};
+  return {left:code.slice(0,idx).trim(),target:code.slice(idx+(code[idx]==='→'?1:2)).trim()};
+}
+function extractSourceUnit(left){
+  // 前缀货币符号 如 $150 / ¥100
+  const sym=left.match(/^([¥￥$€£₩฿₹₽₺₪₱₫₴])\s*(.+)$/);
+  if(sym && SYMBOL_CURRENCY[sym[1]]) return {expr:sym[2].trim(),unit:{kind:'currency',code:SYMBOL_CURRENCY[sym[1]]}};
+  // 后缀单位：先按空格分，再尝试无空格后缀
+  const parts=left.split(/\s+/);
+  const last=parts[parts.length-1];
+  let u=resolveAliases(last);
+  if(u) return {expr:parts.slice(0,-1).join(' ').trim(),unit:u};
+  const tail=left.match(/(\d+(?:\.\d+)?)\s*([\p{L}°%²³]+|[^\s\p{L}\d]+)$/u);
+  if(tail){
+    u=resolveAliases(tail[2]);
+    if(u) return {expr:left.slice(0,tail.index+tail[1].length).trim(),unit:u};
+  }
+  return {expr:left,unit:null};
+}
+function formatNumber(n,settings){
+  if(!isFinite(n)) return n>0?'∞':n<0?'-∞':'NaN';
+  let s=Math.abs(n).toFixed(settings.decimals);
+  if(settings.hideZeros && settings.decimals>0) s=s.replace(/\.?0+$/,'');
+  if(s==='') s='0';
+  const neg=n<0?'-':'';
+  if(settings.thousands){
+    const [int,dec]=s.split('.');
+    return neg+int.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(dec!==undefined?'.'+dec:'');
+  }
+  return neg+s;
+}
+function evalLine(line,ctx){
+  const {code,note}=stripComment(line);
+  if(!code) return {type:'empty',display:note?'· '+note:''};
+  const assign=code.match(/^([\p{L}_][\p{L}\p{N}_]*)\s*=(?!=)\s*(.+)$/u);
+  let name=null, body=code;
+  if(assign && !RESERVED.has(assign[1].toLowerCase())){
+    name=assign[1]; body=assign[2].trim();
+  }
+  const {left,target}=splitConversion(body);
+  let value,display,unit=null;
+  try{
+    const dateRes=!target?tryDateCalc(left,ctx.settings):null;
+    if(dateRes){ value=dateRes.value; display=dateRes.display; }
+    else{
+      const src=extractSourceUnit(left);
+      const num=parseExpr(src.expr,ctx);
+      if(target){
+        const to=resolveAliases(target);
+        if(!to) throw new Error('未识别的目标单位/币种: '+target);
+        value=convertValue(num,src.unit,to);
+        display=formatNumber(value,ctx.settings);
+        unit=to;
+      } else {
+        value=num; display=formatNumber(num,ctx.settings);
+      }
+    }
+    if(name) display=`${name} = ${display}`;
+    return {type:'value',name,value,display:note?display+'  ; '+note:display};
+  }catch(err){
+    return {type:'error',display:err.message};
+  }
+}
+function evaluateSheet(lines,settings,rates){
+  // 顺序作用域：第 i 行只能引用在它之前定义的变量（与 MarkCalc 一致）
+  const assignList=[];
+  lines.forEach((line,i)=>{
+    const {code}=stripComment(line);
+    const m=code.match(/^([\p{L}_][\p{L}\p{N}_]*)\s*=(?!=)\s*(.+)$/u);
+    if(m && !RESERVED.has(m[1].toLowerCase())) assignList.push({name:m[1],line:i,rhs:m[2].trim()});
+  });
+  const cache=new Map(), resolving=new Set();
+  const ctx={
+    settings,
+    currentLine:0,
+    getVar(name){
+      let from=ctx.currentLine, found=null;
+      for(const a of assignList){ if(a.line<from && a.name===name) found=a }
+      if(!found) throw new Error('未定义变量: '+name);
+      const key=found.line+':'+name;
+      if(resolving.has(key)) throw new Error('循环引用: '+name);
+      if(cache.has(key)) return cache.get(key);
+      const prev=ctx.currentLine; ctx.currentLine=found.line;
+      resolving.add(key);
+      let res;
+      try{
+        const {left,target}=splitConversion(found.rhs);
+        const dateRes=!target?tryDateCalc(left,settings):null;
+        if(dateRes) res={value:dateRes.value,display:dateRes.display};
+        else{
+          const src=extractSourceUnit(left);
+          const num=parseExpr(src.expr,ctx);
+          if(target){
+            const to=resolveAliases(target);
+            if(!to) throw new Error('未识别的目标单位/币种: '+target);
+            const value=convertValue(num,src.unit,to);
+            res={value,display:formatNumber(value,settings)};
+          } else res={value:num,display:formatNumber(num,settings)};
+        }
+      } finally { resolving.delete(key); ctx.currentLine=prev; }
+      cache.set(key,res);
+      return res;
+    }
+  };
+  return lines.map((line,i)=>{ctx.currentLine=i;return evalLine(line,ctx)});
+}
+
+/* ========== 状态与界面 ========== */
+const KEY='markcalc_local_v1';
+const COLORS=['#5b9dff','#35c48b','#e5b567','#d67bff','#f06a6a','#5ad1d1','#a3d95b','#ff9f68','#7c8cff','#e57bd0','#4fb3ff','#8fd06a','#ffb454','#b08cff','#4ecdc4','#f28b82','#9ccc65','#64b5f6','#ff8a65','#ba68c8'];
+const defaultState=()=>({
+  theme:'dark',
+  settings:{percentMode:'business',decimals:2,thousands:false,hideZeros:false,dateFormat:'YYYY/MM/DD',showVarFormula:true},
+  sheets:[
+    {name:'工作',color:COLORS[0],lines:['收入 = 59 * 120','成本 = 38 * 120 ; 12月A批采购','利润 = 收入 - 成本','毛利率 = 利润 / 收入 * 100 ; %','2026/12/18 + 90 天 ; 合同到期']},
+    {name:'生活',color:COLORS[1],lines:['餐饮 = 1200','交通 = 300','本月开销 = 餐饮 + 交通','2 斤 -> 磅','150 USD -> CNY']},
+    {name:'报价',color:COLORS[2],lines:['不含税 = 11300 / 1.13','税额 = 11300 - 不含税','报价 = 4600 + 25%','报价 人民币 -> 美元','2027/06/30 - 2026/12/18']}
+  ],
+  active:0
+});
+let state=load();
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem(KEY));
+    if(s&&Array.isArray(s.sheets)&&s.sheets.length){
+      const d=defaultState();
+      const merged=Object.assign(d,s,{settings:Object.assign(d.settings,s.settings||{})});
+      if(s.rates){
+        for(const [code,r] of Object.entries(s.rates)){
+          if(currencyRates[code]&&isFinite(r)&&r>0) currencyRates[code].r=r;
+        }
+        buildAlias();
+      }
+      return merged;
+    }
+  }catch(e){}
+  return defaultState();
+}
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){} }
+let results=[], lastFocused=null;
+const $=id=>document.getElementById(id);
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),2200)}
+function copyText(txt,msg){
+  if(!txt) return;
+  navigator.clipboard.writeText(txt).then(()=>toast(msg||'已复制')).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast(msg||'已复制');
+  });
+}
+function resultValue(r){
+  if(!r||r.type!=='value') return null;
+  let s=r.display;
+  const ci=s.indexOf('  ; '); if(ci>=0) s=s.slice(0,ci);
+  const eq=s.indexOf(' = '); if(eq>=0) s=s.slice(eq+3);
+  return s.trim();
+}
+function assignInfo(line){
+  const m=stripComment(line).code.match(/^([\p{L}_][\p{L}\p{N}_]*)\s*=(?!=)\s*(.+)$/u);
+  return (m&&!RESERVED.has(m[1].toLowerCase()))?{name:m[1],rhs:m[2].trim()}:null;
+}
+function collectVarNames(lines){
+  const s=new Set();
+  lines.forEach(l=>{const a=assignInfo(l);if(a)s.add(a.name)});
+  return s;
+}
+/* 仅在日期/时长推算中出现、不在 ALIAS 里的时长词，也按单位着色 */
+const DUR_EXTRA=new Set(['月','year','years','month','months','week','weeks','day','days','hour','hours','minute','minutes','second','seconds']);
+function isUnitToken(t){
+  const l=t.toLowerCase();
+  return !!resolveAliases(l) || DUR_EXTRA.has(l);
+}
+/* 表达式分词着色：返回 [{t, k}]，k: v=变量 u=单位/箭头 f=函数 c=注释 p=普通（界面高亮与 PDF 共用） */
+function tokenizeExpr(text,varNames){
+  const raw=String(text||'');
+  const segs=[];
+  if(!raw) return segs;
+  let ci=-1;
+  for(const m of [';','；','#']){const p=raw.indexOf(m);if(p>=0&&(ci<0||p<ci))ci=p}
+  const code=ci>=0?raw.slice(0,ci):raw;
+  const comment=ci>=0?raw.slice(ci):'';
+  const arrowM=/(->|→)/.exec(code);
+  const targetStart=arrowM?arrowM.index+arrowM[0].length:-1;
+  const emit=(t,pos,depth)=>{
+    if(/^[\p{L}_]/u.test(t)){
+      const l=t.toLowerCase();
+      if(varNames.has(t)) return segs.push({t,k:'v'});
+      if(targetStart>=0 && pos>=targetStart) return segs.push({t,k:'u'});
+      if(arrowM && isUnitToken(t)) return segs.push({t,k:'u'});
+      if(FUNCS[l]||CONSTS[l]) return segs.push({t,k:'f'});
+      if(isUnitToken(t)) return segs.push({t,k:'u'});
+      // 单位与数字紧邻的写法：8小时20分钟 → 「小时」着色后继续拆分「20分钟」
+      const mm=depth<4?/^([\p{L}]+)(\d[\p{L}\p{N}_]*)$/u.exec(t):null;
+      if(mm && isUnitToken(mm[1])){
+        segs.push({t:mm[1],k:'u'});
+        const sub=mm[2].match(/(\d+(?:\.\d+)?|[\p{L}_][\p{L}\p{N}_]*)/gu)||[mm[2]];
+        let off=pos+mm[1].length;
+        for(const st of sub){ emit(st,off,depth+1); off+=st.length; }
+        return;
+      }
+      return segs.push({t,k:'p'});
+    }
+    if(t==='->'||t==='→') return segs.push({t,k:'u'});
+    if(/^[¥￥$€£₩฿₹₽₺₪₱₫₴]{1,2}$/.test(t)) return segs.push({t,k:'u'});
+    return segs.push({t,k:'p'});
+  };
+  let m;
+  const re=/(\d+(?:\.\d+)?|[\p{L}_][\p{L}\p{N}_]*|[^\s\p{L}\p{N}_]+|\s+)/gu;
+  while((m=re.exec(code))!==null){
+    const t=m[0];
+    if(/^\s+$/.test(t)) segs.push({t,k:'p'});
+    else emit(t,m.index,0);
+  }
+  if(comment) segs.push({t:comment,k:'c'});
+  return segs;
+}
+function highlightExpr(text,varNames){
+  return tokenizeExpr(text,varNames).map(s=>s.k==='p'?escapeHtml(s.t):`<span class="${s.k}">${escapeHtml(s.t)}</span>`).join('');
+}
+function convTargetOfLine(line){
+  const {code}=stripComment(line||'');
+  const m=code.match(/^([\p{L}_][\p{L}\p{N}_]*)\s*=(?!=)\s*(.+)$/u);
+  const body=(m&&!RESERVED.has(m[1].toLowerCase()))?m[2].trim():code;
+  const {target}=splitConversion(body);
+  return target||null;
+}
+function resultTooltip(r,line){
+  if(!r) return '';
+  if(r.type==='error') return '错误：'+r.display;
+  if(r.type!=='value') return '单击复制结果 · 双击插入到算式';
+  const a=assignInfo(line), v=resultValue(r), tgt=convTargetOfLine(line);
+  if(tgt) return `单位/货币换算为 ${tgt}\n结果：${v} ${tgt}\n单击复制结果${a?' · 双击插入变量名':' · 双击插入结果值'}`;
+  return (a?`变量 ${a.name} 的公式：${a.rhs}\n结果：${v}\n单击复制结果 · 双击插入变量名`:'单击复制结果 · 双击插入结果值');
+}
+function renderResultCell(el,r,line,varNames){
+  el.className='res'+(r.type==='error'?' err':r.type==='empty'?' note':'');
+  el.title=resultTooltip(r,line);
+  const isVal=r.type==='value';
+  const a=state.settings.showVarFormula?assignInfo(line):null;
+  const tgt=isVal?convTargetOfLine(line):null;
+  const unitHtml=tgt?`<span class="ru">${escapeHtml(tgt)}</span>`:'';
+  if(isVal && a){
+    const v=resultValue(r)||'';
+    el.innerHTML=`<span class="rf">${highlightExpr(a.name+' = '+a.rhs,varNames)}</span><span class="rv">${escapeHtml(v)}</span>${unitHtml}`;
+  } else if(isVal && tgt){
+    el.innerHTML=`<span class="rv">${escapeHtml(resultValue(r)||'')}</span>${unitHtml}`;
+  } else el.textContent=r.display||'';
+}
+/* ========== 页内弹窗（与主题一致的确认框 / 输入框） ========== */
+let dlgState=null;
+function openDialog(o){
+  const ok=$('dlgOk'),inp=$('dlgInput'),body=$('dlgBody');
+  $('dlgTitle').textContent=o.title||'';
+  $('dlgMsg').textContent=o.message||'';
+  $('dlgMsg').style.display=o.message?'':'none';
+  if(body){
+    body.innerHTML='';
+    if(o.body && o.body.appendChild) body.appendChild(o.body);
+    else if(typeof o.body==='string') body.innerHTML=o.body;
+  }
+  ok.textContent=o.okText||'确定';
+  ok.className='btn '+(o.danger?'danger':'primary');
+  $('dlgCancel').textContent=o.cancelText||'取消';
+  const withInput=o.input!==undefined;
+  inp.style.display=withInput?'':'none';
+  inp.value=withInput?o.input:'';
+  dlgState={onOk:o.onOk,withInput};
+  $('dlg').classList.add('open');$('dlgMask').classList.add('open');
+  setTimeout(()=>{if(withInput){inp.focus();if(inp.select)inp.select()}else ok.focus()},30);
+}
+function closeDialog(){
+  $('dlg').classList.remove('open');$('dlgMask').classList.remove('open');
+  dlgState=null;
+}
+function confirmDialog(title,message,okText,onOk){
+  openDialog({title,message,okText:okText||'删除',danger:true,onOk});
+}
+function promptDialog(title,message,value,onOk){
+  openDialog({title,message,input:value,okText:'确定',onOk});
+}
+$('dlgCancel').onclick=closeDialog;
+$('dlgMask').onclick=closeDialog;
+$('dlgOk').onclick=()=>{
+  if(!dlgState)return;
+  let val=null;
+  if(dlgState.withInput){
+    val=$('dlgInput').value.trim();
+    if(!val){toast('稿纸名称不能为空');$('dlgInput').focus();return}
+  }
+  const fn=dlgState.onOk;
+  if(fn && fn(val)===false) return;
+  closeDialog();
+};
+$('dlgInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('dlgOk').onclick()}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dlgState)closeDialog()});
+
+function renderTabs(){
+  const el=$('tabs');el.innerHTML='';
+  state.sheets.forEach((sh,i)=>{
+    const d=document.createElement('div');
+    d.className='tab'+(i===state.active?' active':'');
+    d.innerHTML=`<span class="dot" style="background:${sh.color}"></span><span class="label">${escapeHtml(sh.name)}</span>`+(state.sheets.length>1?'<span class="x" title="删除稿纸">×</span>':'');
+    d.onclick=e=>{
+      if(e.target.classList.contains('x')){
+        confirmDialog('删除稿纸','确定要删除稿纸「'+sh.name+'」吗？\n该稿纸中的所有算式与结果会一并删除，删除后无法恢复。','删除',()=>{
+          const idx=state.sheets.indexOf(sh);if(idx<0)return;
+          state.sheets.splice(idx,1);state.active=Math.min(state.active,state.sheets.length-1);
+          save();renderAll();toast('已删除稿纸「'+sh.name+'」');
+        });
+        return;
+      }
+      state.active=i;save();renderAll();
+    };
+    d.ondblclick=e=>{
+      if(e.target.classList.contains('x'))return;
+      promptDialog('重命名稿纸','给这张稿纸起个新名字：',sh.name,v=>{
+        if(v===sh.name)return;
+        sh.name=v;save();renderTabs();toast('已重命名为「'+v+'」');
+      });
+    };
+    el.appendChild(d);
+  });
+  const add=document.createElement('div');add.className='tab';add.style.color='var(--accent)';add.textContent='＋ 新建稿纸';
+  add.onclick=()=>{
+    if(state.sheets.length>=20){toast('最多 20 张稿纸');return}
+    const idx=state.sheets.length;
+    state.sheets.push({name:'稿纸 '+(idx+1),color:COLORS[idx%COLORS.length],lines:['']});
+    state.active=idx;save();renderAll();
+  };
+  el.appendChild(add);
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function syncHighlight(inp,hl,varNames,showPh){
+  if(!inp.value && showPh){
+    hl.innerHTML='<span class="hl-inner"><span class="ph">在此输入算式，例如 收入 = 1000</span></span>';
+    return;
+  }
+  hl.innerHTML='<span class="hl-inner">'+highlightExpr(inp.value,varNames)+'</span>';
+  const inner=hl.firstElementChild;
+  if(inner) inner.style.transform='translateX('+(-(inp.scrollLeft||0))+'px)';
+}
+function renderSheet(focusIdx){
+  const sh=state.sheets[state.active];
+  const lines=sh.lines.length?sh.lines.slice():[''];
+  const varNames=collectVarNames(lines);
+  results=evaluateSheet(lines,state.settings,currencyRates);
+  const box=$('sheet');box.innerHTML='';
+  lines.forEach((line,i)=>{
+    const row=document.createElement('div');row.className='row';row.dataset.i=i;
+    const ln=document.createElement('span');ln.className='ln';ln.textContent=i+1;
+    const wrap=document.createElement('div');wrap.className='expr-wrap';
+    const hl=document.createElement('div');hl.className='expr-hl';hl.setAttribute('aria-hidden','true');
+    const inp=document.createElement('input');inp.className='expr';inp.value=line;inp.spellcheck=false;
+    syncHighlight(inp,hl,varNames,i===0);
+    wrap.append(hl,inp);
+    const res=document.createElement('span');
+    renderResultCell(res,results[i],line,varNames);
+    const btn=document.createElement('button');btn.className='row-copy';btn.textContent='⧉';btn.title='复制这一行';
+    const handleInput=()=>{
+      sh.lines[i]=inp.value;
+      // 保持末尾有一个空行
+      while(sh.lines.length>1 && sh.lines[sh.lines.length-1].trim()==='' && sh.lines.length>lines.length) sh.lines.pop();
+      save(); refreshResults();
+    };
+    inp.oninput=handleInput;
+    inp.onkeydown=e=>{
+      const inputs=[...box.querySelectorAll('.expr')];
+      if(e.key==='Enter'){
+        e.preventDefault();
+        if(i===lines.length-1){sh.lines.push('');save();renderSheet(i+1)}
+        else inputs[i+1]?.focus();
+      } else if(e.key==='ArrowDown'){e.preventDefault();inputs[Math.min(i+1,inputs.length-1)]?.focus()}
+      else if(e.key==='ArrowUp'){e.preventDefault();inputs[Math.max(i-1,0)]?.focus()}
+      else if(e.key==='Backspace' && inp.value==='' && sh.lines.length>1){
+        e.preventDefault();sh.lines.splice(i,1);save();renderSheet(Math.max(i-1,0));
+      }
+    };
+    inp.onscroll=()=>{const inner=hl.firstElementChild;if(inner)inner.style.transform='translateX('+(-(inp.scrollLeft||0))+'px)'};
+    inp.onfocus=()=>{row.classList.add('focus');lastFocused=inp};
+    inp.onblur=()=>row.classList.remove('focus');
+    res.onclick=()=>{
+      clearTimeout(res._clickTimer);
+      res._clickTimer=setTimeout(()=>{const v=resultValue(results[i]);if(v!==null)copyText(v,'已复制结果')},220);
+    };
+    res.ondblclick=()=>{
+      clearTimeout(res._clickTimer);
+      const a=assignInfo(line);
+      if(a){insertAtCursor(a.name);toast('已插入变量 '+a.name);return}
+      const v=resultValue(results[i]);
+      if(v!==null){insertAtCursor(v);toast('已插入结果 '+v)}
+    };
+    btn.onclick=()=>{
+      const r=results[i];
+      copyText(line+(r&&r.display?'  =  '+r.display:''),'已复制这一行');
+    };
+    row.append(ln,wrap,res,btn);box.appendChild(row);
+  });
+  if(focusIdx!==undefined){
+    const inputs=box.querySelectorAll('.expr');
+    inputs[focusIdx]?.focus();
+  }
+}
+function refreshResults(){
+  const sh=state.sheets[state.active];
+  const lines=sh.lines.length?sh.lines.slice():[''];
+  const varNames=collectVarNames(lines);
+  results=evaluateSheet(lines,state.settings,currencyRates);
+  const resEls=document.querySelectorAll('#sheet .res');
+  resEls.forEach((el,i)=>renderResultCell(el,results[i],lines[i]||'',varNames));
+  const inps=document.querySelectorAll('#sheet .expr');
+  const hls=document.querySelectorAll('#sheet .expr-hl');
+  inps.forEach((inp,i)=>{if(hls[i])syncHighlight(inp,hls[i],varNames,i===0)});
+  renderVarList();
+}
+function renderVarList(){
+  const el=$('varList'); if(!el) return;
+  const sh=state.sheets[state.active];
+  const lines=sh.lines.length?sh.lines.slice():[''];
+  const vars=[];
+  lines.forEach((line,i)=>{
+    const a=assignInfo(line);
+    if(!a) return;
+    const item={name:a.name,rhs:a.rhs,val:resultValue(results[i])};
+    const idx=vars.findIndex(v=>v.name===a.name);
+    if(idx>=0) vars[idx]=item; else vars.push(item);
+  });
+  el.innerHTML='';
+  if(!vars.length){el.innerHTML='<div class="empty-tip">当前稿纸还没有定义变量，例如写：<code>餐饮 = 1200</code></div>';return}
+  const allNames=new Set(vars.map(v=>v.name));
+  vars.forEach(v=>{
+    const d=document.createElement('div');d.className='var-item';
+    d.title='点击插入变量名 '+v.name;
+    d.innerHTML=`<span class="v-val">${escapeHtml(v.val||'')}</span><span class="v-name">${escapeHtml(v.name)} =</span><span class="v-rhs">${highlightExpr(v.rhs,allNames)}</span>`;
+    d.onclick=()=>{insertAtCursor(v.name);toast('已插入变量 '+v.name)};
+    el.appendChild(d);
+  });
+}
+function renderSettings(){
+  $('setPercent').value=state.settings.percentMode;
+  $('setDecimals').value=state.settings.decimals;
+  $('setThousands').checked=state.settings.thousands;
+  $('setHideZeros').checked=state.settings.hideZeros;
+  $('setDateFormat').value=state.settings.dateFormat;
+  $('setShowFormula').checked=state.settings.showVarFormula;
+  $('setTheme').value=state.theme;
+  document.documentElement.dataset.theme=state.theme;
+  if(document.querySelector){
+    const mt=document.querySelector('meta[name="theme-color"]');
+    if(mt) mt.setAttribute('content',state.theme==='light'?'#f4f6fa':'#14171f');
+  }
+}
+const MANUAL_CODES=['USD','HKD','EUR','JPY','GBP','SGD','AUD','CAD','KRW','TWD','THB','MYR'];
+function renderManualRates(){
+  const el=$('manualRates');if(!el)return;
+  el.innerHTML='';
+  MANUAL_CODES.forEach(code=>{
+    const d=document.createElement('div');d.className='manual-item';
+    d.innerHTML=`<span>${code} = ¥</span><input type="number" step="0.0001" min="0" data-code="${code}" value="${currencyRates[code].r}">`;
+    el.appendChild(d);
+  });
+}
+function updateRateStatus(){
+  const el=$('rateStatus');if(!el)return;
+  el.textContent=state.ratesSource
+    ? `更新时间：${state.ratesUpdatedAt||state.ratesDate||''} · 来源 ${state.ratesSource}（已保存在本机）`
+    : '尚未更新 · 当前为内置参考汇率（离线快照）';
+}
+function renderAll(){renderTabs();renderSheet();renderSettings();renderVarList();renderManualRates();updateRateStatus()}
+function insertAtCursor(text){
+  let el=(lastFocused&&lastFocused.isConnected)?lastFocused:document.activeElement;
+  if(!el||!el.classList.contains('expr')){
+    el=document.querySelector('#sheet .expr');
+    el?.focus();
+  }
+  if(!el) return;
+  const start=el.selectionStart??el.value.length, end=el.selectionEnd??el.value.length;
+  el.setRangeText(text,start,end,'end');
+  el.focus();
+  el.dispatchEvent(new Event('input'));
+}
+
+/* ========== 导出 PDF（A4，纯本地生成，无外部依赖） ========== */
+function jpegFromCanvas(cv){
+  const data=cv.toDataURL('image/jpeg',0.93).split(',')[1];
+  const bin=atob(data), arr=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+  return arr;
+}
+function pdfFromJpegs(jpegs,wPt,hPt){
+  const parts=[]; let pos=0;
+  const toBytes=s=>{const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i)&255;return a};
+  const put=d=>{const b=typeof d==='string'?toBytes(d):d;parts.push(b);pos+=b.length};
+  const n=jpegs.length,objs=2+3*n,size=objs+1;
+  const off=new Array(size).fill(0);
+  const startObj=id=>{off[id]=pos;put(id+' 0 obj\n')};
+  const endObj=()=>put('endobj\n');
+  put('%PDF-1.4\n'); put('%\xE2\xE3\xCF\xD3\n');
+  startObj(1); put('<< /Type /Catalog /Pages 2 0 R >>\n'); endObj();
+  const kids=[]; for(let i=0;i<n;i++) kids.push((5+3*i)+' 0 R');
+  startObj(2); put('<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+n+' >>\n'); endObj();
+  jpegs.forEach((jp,i)=>{
+    const img=3+3*i,cont=4+3*i,page=5+3*i;
+    startObj(img);
+    put('<< /Type /XObject /Subtype /Image /Width '+jp.w+' /Height '+jp.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jp.bytes.length+' >>\nstream\n');
+    put(jp.bytes); put('\nendstream\n'); endObj();
+    const cs='q '+wPt.toFixed(2)+' 0 0 '+hPt.toFixed(2)+' 0 0 cm /Im0 Do Q';
+    startObj(cont);
+    put('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream\n'); endObj();
+    startObj(page);
+    put('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+wPt.toFixed(2)+' '+hPt.toFixed(2)+'] /Resources << /XObject << /Im0 '+img+' 0 R >> >> /Contents '+cont+' 0 R >>\n');
+    endObj();
+  });
+  const xref=pos;
+  put('xref\n0 '+size+'\n0000000000 65535 f \n');
+  for(let i=1;i<size;i++) put(String(off[i]).padStart(10,'0')+' 00000 n \n');
+  put('trailer\n<< /Size '+size+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+  const out=new Uint8Array(pos); let p=0;
+  for(const b of parts){ out.set(b,p); p+=b.length; }
+  return out;
+}
+function buildReportPdf(indices){
+  const PW=595.28,PH=841.89,S=2.4,ML=48,MR=48,CW=PW-ML-MR,BOTTOM=PH-56;
+  const SANS='"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei UI",sans-serif';
+  const INK='#1f2937',MUTED='#8a94a6',RES='#0e8f66',ERR='#d1242f',VAR='#1d4ed8',UNIT='#b45309';
+  const now=new Date(),p2=n=>String(n).padStart(2,'0');
+  const stamp=`${now.getFullYear()}${p2(now.getMonth()+1)}${p2(now.getDate())}-${p2(now.getHours())}${p2(now.getMinutes())}`;
+  const dateStr=`${now.getFullYear()}/${p2(now.getMonth()+1)}/${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
+  const allIdx=state.sheets.map((_,i)=>i);
+  const picked=(Array.isArray(indices)&&indices.length?indices:allIdx).filter((v,k,a)=>v>=0&&v<state.sheets.length&&a.indexOf(v)===k);
+  const sheets=picked.map(i=>{
+    const sh=state.sheets[i];
+    const res=evaluateSheet(sh.lines,state.settings,currencyRates);
+    return {sh,names:collectVarNames(sh.lines),rows:sh.lines.map((line,j)=>({line:(line||'').replace(/\t/g,' ').trim(),r:res[j]}))};
+  });
+  const meas=document.createElement('canvas').getContext('2d');
+  const LH=19.5,ROWH=4;
+  // 文本片段样式，与界面高亮一致：变量蓝、单位/箭头/结果单位琥珀、结果绿、错误红、函数与注释灰、正文墨色
+  const styleOf=k=>({
+    color:k==='v'?VAR:(k==='u'||k==='tag')?UNIT:k==='res'?RES:k==='err'?ERR:(k==='f'||k==='c')?MUTED:INK,
+    weight:(k==='v'||k==='u'||k==='res'||k==='tag'||k==='err')?'700':''
+  });
+  const fileBase=picked.length===1?'SimbaCalc-'+String(sheets[0].sh.name||'计算稿').replace(/[\\/:*?"<>|\s]+/g,'_')+'-'+stamp:'SimbaCalc-计算稿-'+stamp;
+  function run(dry,total){
+    const jpegs=[]; let g=meas,cv=null,y=0,pno=0;
+    const setFont=(size,weight)=>{g.font=(weight?weight+' ':'')+size+'px '+SANS};
+    const finish=()=>{ if(dry||!cv)return; jpegs.push({w:cv.width,h:cv.height,bytes:jpegFromCanvas(cv)}); cv=null; };
+    const chrome=ctx=>{
+      ctx.textBaseline='alphabetic';
+      ctx.fillStyle='#8a94a6'; ctx.font='9.5px '+SANS; ctx.textAlign='left';
+      ctx.fillText('SimbaCalc · 计算稿',ML,40);
+      ctx.textAlign='right'; ctx.fillText('第 '+pno+' / '+total+' 页',PW-MR,40);
+      ctx.strokeStyle='#e5e8ec'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(ML,48); ctx.lineTo(PW-MR,48); ctx.stroke();
+      ctx.fillStyle='#a0a8b4'; ctx.font='8.8px '+SANS; ctx.textAlign='center';
+      ctx.fillText('由 SimbaCalc 在本地浏览器生成 · 数据未上传',PW/2,PH-26);
+    };
+    const newPage=()=>{
+      finish(); pno++;
+      if(!dry){
+        cv=document.createElement('canvas'); cv.width=Math.round(PW*S); cv.height=Math.round(PH*S);
+        const ctx=cv.getContext('2d'); ctx.scale(S,S);
+        ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,PW,PH);
+        chrome(ctx); g=ctx;
+      } else g=meas;
+      y=72;
+    };
+    const text=(s,x,baseline,size,weight,color,align)=>{
+      setFont(size,weight);
+      if(dry)return;
+      g.fillStyle=color; g.textAlign=align||'left'; g.textBaseline='alphabetic'; g.fillText(s,x,baseline);
+    };
+    // 富文本排版：[{t,k,sz}] → 行数组，每行由带宽度 w 的同色片段组成
+    const wrapRich=(segs,maxW,maxLines)=>{
+      const lines=[]; let cur=[],curW=0,curFont='';
+      const nl=()=>{lines.push(cur);cur=[];curW=0;curFont=''};
+      for(const seg of segs){
+        const st=styleOf(seg.k), fk=st.weight+'|'+seg.sz;
+        for(const ch of seg.t){
+          if(ch==='\n'){ nl(); continue; }
+          if(fk!==curFont){ setFont(seg.sz,st.weight); curFont=fk; }
+          const w=g.measureText(ch).width;
+          if(curW+w>maxW && cur.length){
+            nl();
+            if(ch===' ') continue;
+            curFont=fk;
+          }
+          if(!cur.length && ch===' ' && lines.length) continue;
+          const last=cur[cur.length-1];
+          if(last && last.k===seg.k && last.sz===seg.sz){ last.t+=ch; last.w+=w; }
+          else cur.push({t:ch,k:seg.k,sz:seg.sz,w});
+          curW+=w;
+        }
+      }
+      if(cur.length||!lines.length) nl();
+      if(lines.length>maxLines){
+        lines.length=maxLines;
+        const L=lines[maxLines-1];
+        let tot=L.reduce((a,b)=>a+b.w,0);
+        while(L.length && tot>maxW-12){
+          const last=L[L.length-1], st=styleOf(last.k);
+          setFont(last.sz,st.weight);
+          const ch=last.t.slice(-1), cw=g.measureText(ch).width;
+          tot-=cw; last.w-=cw; last.t=last.t.slice(0,-1);
+          if(!last.t) L.pop();
+        }
+        const k0=L.length?L[L.length-1].k:'p', sz0=L.length?L[L.length-1].sz:12;
+        const st0=styleOf(k0); setFont(sz0,st0.weight);
+        L.push({t:'…',k:k0,sz:sz0,w:g.measureText('…').width});
+      }
+      return lines;
+    };
+    const lineW=line=>line.reduce((a,b)=>a+b.w,0);
+    const drawRich=(line,anchorX,baseline,align)=>{
+      if(dry||!line||!line.length) return;
+      let cx=align==='right'?anchorX-lineW(line):anchorX, lastFont='';
+      for(const s of line){
+        const st=styleOf(s.k), fk=st.weight+'|'+s.sz;
+        if(fk!==lastFont){ setFont(s.sz,st.weight); lastFont=fk; }
+        g.fillStyle=st.color; g.textAlign='left'; g.textBaseline='alphabetic'; g.fillText(s.t,cx,baseline);
+        cx+=s.w;
+      }
+    };
+    const drawRow=(row,item)=>{
+      const line=row.line; if(!line) return;
+      const r=row.r||{};
+      const isErr=r.type==='error';
+      const rv=isErr?('⚠ '+r.display):(r.type==='value'?(resultValue(r)||''):'');
+      const rSegs=[];
+      if(isErr) rSegs.push({t:rv,k:'err',sz:12});
+      else if(rv){
+        rSegs.push({t:rv,k:'res',sz:12});
+        const tgt=convTargetOfLine(line);
+        if(tgt){ rSegs.push({t:' ',k:'res',sz:12}); rSegs.push({t:tgt,k:'tag',sz:10.5}); }
+      }
+      const rlines=rSegs.length?wrapRich(rSegs,CW*0.44,3):[];
+      const resW=rlines.length?Math.max(...rlines.map(lineW)):0;
+      const leftMax=Math.max(140,CW-resW-(resW?16:0));
+      const lsegs=tokenizeExpr(line,item.names).map(s=>({t:s.t,k:s.k,sz:12}));
+      const llines=lsegs.length?wrapRich(lsegs,leftMax,8):[];
+      const n=Math.max(llines.length,rlines.length);
+      for(let k=0;k<n;k++){
+        if(y+LH>BOTTOM){
+          newPage();
+          text('（续）'+item.sh.name,ML,y+8,9.5,'',MUTED,'left');
+          y+=16;
+        }
+        if(k<llines.length) drawRich(llines[k],ML,y+13,'left');
+        if(k<rlines.length) drawRich(rlines[k],PW-MR,y+13,'right');
+        y+=LH;
+      }
+      y+=ROWH;
+    };
+    const drawSheet=(item,si)=>{
+      const sh=item.sh,rows=item.rows;
+      if(si>0) y+=8;
+      if(y+74>BOTTOM) newPage();
+      if(!dry){
+        g.fillStyle=sh.color||'#5b9dff'; g.fillRect(ML,y+2,4,14);
+        g.strokeStyle='#e5e8ec'; g.lineWidth=1; g.beginPath(); g.moveTo(ML,y+24); g.lineTo(PW-MR,y+24); g.stroke();
+      }
+      text(sh.name,ML+12,y+14,14.5,'700','#111827','left');
+      const cnt=rows.filter(x=>x.line).length;
+      text(cnt+' 行',PW-MR,y+13,9.5,'',MUTED,'right');
+      y+=33;
+      if(!cnt){ text('（空白稿纸）',ML,y+8,11,'',MUTED,'left'); y+=26; return; }
+      rows.forEach(row=>drawRow(row,item));
+      y+=10;
+    };
+    newPage();
+    text('计算稿',ML,y+10,22,'700','#0f172a','left');
+    text('共 '+sheets.length+' 张稿纸 · 导出于 '+dateStr,PW-MR,y+9,9.5,'',MUTED,'right');
+    if(!dry){ g.fillStyle='#2563eb'; g.fillRect(ML,y+18,32,2.5); }
+    const legSegs=[{t:'着色：',k:'c',sz:9},{t:'变量',k:'v',sz:9},{t:'   ',k:'p',sz:9},{t:'单位/币种',k:'u',sz:9},{t:'   ',k:'p',sz:9},{t:'结果',k:'res',sz:9}];
+    drawRich(wrapRich(legSegs,CW,1)[0],PW-MR,y+24,'right');
+    y+=38;
+    sheets.forEach((it,i)=>drawSheet(it,i));
+    finish();
+    return {pages:pno,jpegs};
+  }
+  const dry=run(true,0);
+  const total=Math.max(1,dry.pages);
+  const real=run(false,total);
+  return {jpegs:real.jpegs,stamp,fileBase,pages:real.jpegs.length};
+}
+function openSheetPicker(onPick){
+  const sheets=state.sheets;
+  const wrap=document.createElement('div'); wrap.className='dlg-checks';
+  const sel=new Set(sheets.map((_,i)=>i));
+  const allRow=document.createElement('label'); allRow.className='chk chk-all';
+  const allCb=document.createElement('input'); allCb.type='checkbox'; allCb.checked=true;
+  const allTxt=document.createElement('span'); allTxt.textContent='全选（共 '+sheets.length+' 张稿纸）';
+  allRow.append(allCb,allTxt); wrap.appendChild(allRow);
+  const list=document.createElement('div'); list.className='chk-list'; wrap.appendChild(list);
+  const boxes=[];
+  const sync=()=>{ allCb.checked=sel.size===sheets.length; allCb.indeterminate=sel.size>0&&sel.size<sheets.length; };
+  sheets.forEach((sh,i)=>{
+    const lab=document.createElement('label'); lab.className='chk';
+    const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=true; cb.dataset.sheet=String(i); boxes.push(cb);
+    const dot=document.createElement('span'); dot.className='dot'; dot.style.background=sh.color||'#5b9dff';
+    const nm=document.createElement('span'); nm.className='chk-name'; nm.textContent=sh.name;
+    const cnt=document.createElement('span'); cnt.className='chk-cnt'; cnt.textContent=sh.lines.filter(l=>(l||'').trim()).length+' 行';
+    lab.append(cb,dot,nm,cnt);
+    cb.onchange=()=>{ if(cb.checked) sel.add(i); else sel.delete(i); sync(); };
+    list.appendChild(lab);
+  });
+  allCb.onchange=()=>{
+    boxes.forEach((cb,i)=>{ cb.checked=allCb.checked; if(allCb.checked) sel.add(i); else sel.delete(i); });
+    sync();
+  };
+  sync();
+  openDialog({
+    title:'导出 PDF',
+    message:'勾选要导出的稿纸（可单选、多选或全选）：',
+    body:wrap,
+    okText:'导出 PDF',
+    onOk:()=>{
+      if(!sel.size){ toast('请至少勾选一张稿纸'); return false; }
+      exportPdf([...sel].sort((a,b)=>a-b));
+      return true;
+    }
+  });
+}
+function exportPdf(indices){
+  if(!Array.isArray(indices)){ openSheetPicker(list=>exportPdf(list)); return; }
+  toast('正在生成 PDF…');
+  setTimeout(()=>{
+    try{
+      const rep=buildReportPdf(indices);
+      if(!rep.jpegs.length) throw new Error('没有可导出的页面');
+      const bytes=pdfFromJpegs(rep.jpegs,595.28,841.89);
+      const blob=new Blob([bytes],{type:'application/pdf'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');a.href=url;a.download=rep.fileBase+'.pdf';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),5000);
+      toast('已导出 PDF（'+rep.pages+' 页 A4）');
+    }catch(e){ toast('导出 PDF 失败：'+(e&&e.message||e)); }
+  },40);
+}
+
+/* ========== 事件绑定 ========== */
+$('btnSet').onclick=()=>{$('drawer').classList.add('open');$('mask').classList.add('open')};
+$('btnVars').onclick=()=>{$('btnSet').onclick();$('varList').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('btnCloseSet').onclick=()=>{$('drawer').classList.remove('open');$('mask').classList.remove('open')};
+$('mask').onclick=$('btnCloseSet').onclick;
+function closeGuide(){$('guide').classList.remove('open');$('guideMask').classList.remove('open')}
+$('btnGuide').onclick=()=>{$('btnCloseSet').onclick();$('guide').classList.add('open');$('guideMask').classList.add('open')};
+$('btnCloseGuide').onclick=closeGuide;
+$('guideMask').onclick=closeGuide;
+document.querySelectorAll('.try-btn').forEach(b=>{
+  b.onclick=()=>{
+    const sh=state.sheets[state.active];
+    sh.lines.push(b.dataset.ex);
+    save();closeGuide();renderSheet(sh.lines.length-1);renderVarList();
+    toast('已添加示例到当前稿纸');
+  };
+});
+$('btnTheme').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';save();renderSettings()};
+$('btnCopyAll').onclick=()=>{
+  const sh=state.sheets[state.active];
+  const txt=sh.lines.map((l,i)=>l+(results[i]&&results[i].display?'  =  '+results[i].display:'')).join('\n');
+  copyText(txt,'已复制整页');
+};
+$('btnExport').onclick=exportPdf;
+async function updateRates(){
+  const btns=[$('btnRates'),$('btnDrawerRates')];
+  btns.forEach(b=>{b.disabled=true;b.textContent='更新中…'});
+  const fails=[];
+  for(const src of RATE_SOURCES){
+    try{
+      const data=await fetchJsonTimeout(src.url,6000);
+      const table=src.pick(data);
+      if(!table) throw new Error('返回数据无汇率表');
+      const n=applyRates(table);
+      if(n<3) throw new Error('有效币种过少');
+      buildAlias();
+      const updatedAt=(src.date&&src.date(data))||new Date().toLocaleString('zh-CN',{hour12:false});
+      state.rates=snapshotRates();
+      state.ratesSource=src.name;
+      state.ratesDate=updatedAt;
+      state.ratesUpdatedAt=updatedAt;
+      save();refreshResults();renderManualRates();updateRateStatus();
+      toast(`汇率已更新：${n} 种，来源 ${src.name}`);
+      btns.forEach(b=>{b.disabled=false;b.textContent='更新汇率'});
+      return;
+    }catch(e){fails.push(src.name+':'+(e&&e.message||'失败'))}
+  }
+  btns.forEach(b=>{b.disabled=false;b.textContent='更新汇率'});
+  toast('ExchangeRate-API 更新失败（'+fails[0]+'），可在下方手动填写汇率');
+}
+$('btnRates').onclick=updateRates;
+$('btnDrawerRates').onclick=updateRates;
+$('btnDrawerRates').textContent='从 ExchangeRate-API 更新';
+$('btnApplyRates').onclick=()=>{
+  let n=0;
+  document.querySelectorAll('#manualRates input').forEach(inp=>{
+    const code=inp.dataset.code, v=parseFloat(inp.value);
+    if(currencyRates[code]&&isFinite(v)&&v>0){currencyRates[code].r=v;n++}
+  });
+  if(!n){toast('请输入有效的正数汇率');return}
+  const now=new Date().toLocaleString('zh-CN',{hour12:false});
+  state.rates=snapshotRates();state.ratesSource='手动设置';state.ratesDate=now;state.ratesUpdatedAt=now;
+  save();refreshResults();updateRateStatus();toast('已应用 '+n+' 项手动汇率');
+};
+document.querySelectorAll('.quick [data-ins]').forEach(b=>{
+  b.onclick=()=>insertAtCursor(b.dataset.ins);
+});
+$('btnDate').onclick=()=>{const d=new Date();const p=n=>String(n).padStart(2,'0');insertAtCursor(`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())}`)};
+$('btnTime').onclick=()=>{const d=new Date();const p=n=>String(n).padStart(2,'0');insertAtCursor(`${p(d.getHours())}:${p(d.getMinutes())}`)};
+$('setPercent').onchange=e=>{state.settings.percentMode=e.target.value;save();refreshResults()};
+$('setDecimals').onchange=e=>{state.settings.decimals=Math.max(0,Math.min(6,parseInt(e.target.value)||0));e.target.value=state.settings.decimals;save();refreshResults()};
+$('setThousands').onchange=e=>{state.settings.thousands=e.target.checked;save();refreshResults()};
+$('setHideZeros').onchange=e=>{state.settings.hideZeros=e.target.checked;save();refreshResults()};
+$('setDateFormat').onchange=e=>{state.settings.dateFormat=e.target.value;save();refreshResults()};
+$('setTheme').onchange=e=>{state.theme=e.target.value;save();renderSettings()};
+$('setShowFormula').onchange=e=>{state.settings.showVarFormula=e.target.checked;save();refreshResults()};
+
+/* ========== PWA：安装为桌面应用 + 离线缓存 ========== */
+let pwaPrompt=null;
+(function bindPwa(){
+  const btn=$('btnInstall');
+  if(btn){
+    btn.onclick=async()=>{
+      if(!pwaPrompt){ toast('请使用浏览器地址栏或菜单中的「安装 SimbaCalc」'); return; }
+      const p=pwaPrompt; pwaPrompt=null;
+      try{
+        p.prompt();
+        const c=await p.userChoice;
+        if(c&&c.outcome==='accepted'){ btn.style.display='none'; toast('已安装到桌面，可从桌面图标打开'); }
+      }catch(e){}
+    };
+  }
+  if(typeof window==='undefined'||!window.addEventListener) return;
+  window.addEventListener('beforeinstallprompt',e=>{
+    e.preventDefault(); pwaPrompt=e;
+    const standalone=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches;
+    if(btn && !standalone) btn.style.display='';
+  });
+  window.addEventListener('appinstalled',()=>{
+    pwaPrompt=null;
+    if(btn) btn.style.display='none';
+    toast('已安装到桌面');
+  });
+  try{
+    const standalone=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches;
+    const host=typeof location!=='undefined'?location.hostname:'';
+    const okHost=typeof location!=='undefined'&&(location.protocol==='https:'||host==='localhost'||host==='127.0.0.1'||host==='[::1]');
+    if(!standalone && 'serviceWorker' in navigator && okHost){
+      window.addEventListener('load',()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
+    }
+  }catch(e){}
+})();
+renderAll();
+</script>
+</body>
+</html>

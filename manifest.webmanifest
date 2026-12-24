@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "SimbaCalc · 笔记式实时计算器",
+  "short_name": "SimbaCalc",
+  "description": "SimbaCalc 笔记式实时计算器：左边写算式，右边实时出结果。支持变量、百分比、单位与汇率换算、日期推算，可导出 PDF。纯本地运行，安装后可离线使用。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#14171f",
+  "theme_color": "#14171f",
+  "categories": ["productivity", "utilities", "finance"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
