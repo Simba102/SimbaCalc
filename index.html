@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>SimbaCalc · 笔记式实时计算器</title>
 <meta name="description" content="SimbaCalc：笔记式实时计算器，左边写算式、右边实时出结果。纯本地运行，可安装到桌面并离线使用。">
 <meta name="theme-color" content="#14171f">
@@ -51,7 +51,7 @@ header{background:var(--panel);border-bottom:1px solid var(--line);padding:11px 
 .cols{display:flex;align-items:center;padding:0 10px 6px 48px;color:var(--muted);font-size:12.5px;letter-spacing:.5px;flex:none}
 .cols .c-expr{flex:1}.cols .c-res{width:300px;text-align:right;padding-right:38px}
 .sheet{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);flex:1;overflow:auto;padding:6px 0}
-.row{display:flex;align-items:center;min-height:46px;padding:0 10px;border-bottom:1px solid var(--line);transition:background .12s}
+.row{position:relative;display:flex;align-items:center;min-height:46px;padding:0 10px;border-bottom:1px solid var(--line);transition:background .12s}
 .row:last-child{border-bottom:none}
 .row:hover{background:var(--panel2)}
 .row.focus{background:color-mix(in srgb,var(--accent) 7%,transparent)}
@@ -78,6 +78,8 @@ header{background:var(--panel);border-bottom:1px solid var(--line);padding:11px 
 .row-copy{width:26px;flex:none;background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;opacity:0}
 .row:hover .row-copy{opacity:1}
 .row-copy:hover{color:var(--accent)}
+.ins-var{display:none;flex:none;width:28px;height:28px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--accent);font-size:15px;font-weight:700;cursor:pointer;padding:0;place-items:center;touch-action:manipulation}
+.ins-var:active{background:color-mix(in srgb,var(--accent) 18%,var(--panel2))}
 footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;flex-wrap:wrap;color:var(--muted);font-size:13px}
 .quick{display:flex;gap:5px}
 .quick button{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 10px;font-family:var(--mono);font-size:13.5px;cursor:pointer}
@@ -160,6 +162,52 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;f
 .g-codes{font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.9;word-break:break-all;padding:0 12px 10px}
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+.toolbar{display:contents}
+
+/* ===== 手机竖屏适配：算式在上、结果在下，触摸友好 ===== */
+@media (max-width:760px){
+  html,body{height:100%;height:100dvh;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+  header{padding:10px 10px 0}
+  .topbar{gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .brand{font-size:15.5px;gap:7px}
+  .logo{width:26px;height:26px}
+  .sub{font-size:11.5px}
+  .spacer{display:none}
+  .toolbar{display:flex;width:100%;order:3;overflow-x:auto;gap:6px;padding:1px 0 5px;scrollbar-width:none}
+  .toolbar::-webkit-scrollbar{display:none}
+  .toolbar .btn{flex:none;padding:7px 11px;font-size:13px}
+  .toolbar #btnSet{order:-1}
+  .toolbar #btnInstall{order:-2}
+  .tabs{padding-bottom:6px}
+  .tab{padding:8px 12px;font-size:14px}
+  .cols{display:none}
+  .workspace{padding:8px 10px 0}
+  .sheet{padding:4px 0}
+  .row{flex-wrap:wrap;align-items:center;min-height:58px;padding:7px 8px 6px;gap:0}
+  .ln{width:26px;padding-right:6px;font-size:12px;align-self:flex-start;margin-top:10px}
+  .expr-wrap{flex:1 1 calc(100% - 34px);min-width:0;min-height:34px}
+  .expr-hl,.expr{font-size:16px}
+  .res{width:auto;flex:1 1 auto;justify-content:flex-end;gap:8px;padding:3px 0 0 32px;font-size:16px;min-height:30px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .res .rf{font-size:12px;text-align:left;line-height:1.4}
+  .res.err{font-size:13px}
+  .res.note{font-size:12px}
+  .row-copy{position:absolute;right:6px;top:6px;opacity:.6;min-width:24px;text-align:center}
+  .row:hover .row-copy{opacity:.6}
+  .ins-var{display:grid}
+  footer{padding:8px 10px calc(10px + env(safe-area-inset-bottom));gap:6px}
+  .quick{flex:1;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .quick::-webkit-scrollbar{display:none}
+  .quick button{flex:none;padding:8px 10px;font-size:13px}
+  .hint{display:none}
+  .drawer{width:100vw;max-width:100vw;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+  .manual-grid{grid-template-columns:1fr}
+  .dlg{width:calc(100vw - 20px);max-height:86dvh;overflow:auto;padding:18px}
+  .guide{width:calc(100vw - 12px);max-height:88dvh;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+  .guide h2{font-size:17px}
+  .g-quick{grid-template-columns:1fr}
+  .g-tbl table{font-size:11.5px}
+  .g-tbl th,.g-tbl td{padding:4px 5px}
+}
 </style>
 </head>
 <body>
@@ -167,6 +215,7 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;f
   <div class="topbar">
     <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><defs><rect id="sc-ray" x="230" y="104" width="52" height="98" rx="26"/></defs><rect width="512" height="512" rx="112" fill="#1c2331"/><g transform="translate(256 256) scale(.92) translate(-256 -256)"><g fill="#c99a52"><use href="#sc-ray"/><use href="#sc-ray" transform="rotate(30 256 256)"/><use href="#sc-ray" transform="rotate(60 256 256)"/><use href="#sc-ray" transform="rotate(90 256 256)"/><use href="#sc-ray" transform="rotate(120 256 256)"/><use href="#sc-ray" transform="rotate(150 256 256)"/><use href="#sc-ray" transform="rotate(180 256 256)"/><use href="#sc-ray" transform="rotate(210 256 256)"/><use href="#sc-ray" transform="rotate(240 256 256)"/><use href="#sc-ray" transform="rotate(270 256 256)"/><use href="#sc-ray" transform="rotate(300 256 256)"/><use href="#sc-ray" transform="rotate(330 256 256)"/></g><circle cx="158" cy="176" r="32" fill="#c99a52"/><circle cx="354" cy="176" r="32" fill="#c99a52"/><circle cx="158" cy="176" r="16" fill="#f0d7a8"/><circle cx="354" cy="176" r="16" fill="#f0d7a8"/><circle cx="256" cy="262" r="104" fill="#f0d7a8"/><circle cx="220" cy="250" r="9" fill="#1c2331"/><circle cx="292" cy="250" r="9" fill="#1c2331"/><path d="M244 278 L268 278 L256 292 Z" fill="#1c2331"/><path d="M256 292 L256 301 M256 301 Q244 313 232 301 M256 301 Q268 313 280 301" fill="none" stroke="#1c2331" stroke-width="6" stroke-linecap="round"/></g></svg></span> SimbaCalc <span class="sub">笔记式实时计算器 · 纯本地</span></div>
     <div class="spacer"></div>
+    <div class="toolbar">
     <button class="btn" id="btnCopyAll" title="复制当前稿纸全部算式与结果">复制整页</button>
     <button class="btn" id="btnExport" title="导出全部稿纸为 A4 PDF 文档">导出 PDF</button>
     <button class="btn" id="btnRates" title="联网更新汇率（失败时继续使用内置汇率）">更新汇率</button>
@@ -175,6 +224,7 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;f
     <button class="btn" id="btnTheme" title="切换深色/浅色主题">◐ 主题</button>
     <button class="btn" id="btnInstall" title="安装到桌面/任务栏，像桌面应用一样打开，可离线使用" style="display:none">⤓ 安装到桌面</button>
     <button class="btn primary" id="btnSet">⚙ 设置与语法</button>
+    </div>
   </div>
   <div class="tabs" id="tabs"></div>
 </header>
@@ -374,7 +424,7 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;f
 
   <div class="g-sec">
     <h4>本地版使用提示</h4>
-    <p><b>单击结果</b>复制结果值；<b>双击变量行的结果</b>把变量名插入当前算式；顶栏「ƒ 变量」可查看与插入全部变量。彩色标签切换稿纸（双击重命名），<code>Enter</code> 换行、<code>↑↓</code> 移动、空行 <code>Backspace</code> 删除。所有数据仅保存在本机浏览器。通过网页地址（https 或本机 localhost）打开时，可点顶栏「⤓ 安装到桌面」或浏览器地址栏的安装图标，把它装成桌面应用：独立窗口、无地址栏，首次联网打开后<b>断网也能继续计算和查看</b>（汇率更新需联网，离线沿用上次汇率或内置汇率）。可点顶栏「导出 PDF」，在弹窗中勾选单张、多张或全选稿纸后导出为 A4 PDF 文档（PDF 中变量为蓝色、单位为琥珀色、结果为绿色）；无账号、无广告。</p>
+    <p><b>单击结果</b>复制结果值；<b>双击变量行的结果</b>把变量名插入当前算式；手机上可点结果行右侧的 <code>ƒ</code> 按钮，或顶栏「ƒ 变量」查看与插入全部变量。彩色标签切换稿纸（双击重命名），<code>Enter</code> 换行、<code>↑↓</code> 移动、空行 <code>Backspace</code> 删除。所有数据仅保存在本机浏览器。<b>电脑端</b>：通过 https 或本机 localhost 打开时，点顶栏「⤓ 安装到桌面」或浏览器地址栏的安装图标，即可装成独立窗口的桌面应用。<b>iPhone / iPad</b>：在 Safari 底部点「分享」→「添加到主屏幕」（也可点顶栏「⤓ 添加到主屏幕」查看图示步骤），从主屏幕图标打开即全屏运行。首次联网打开后<b>断网也能继续计算和查看</b>（汇率更新需联网，离线沿用上次汇率或内置汇率）。可点顶栏「导出 PDF」，在弹窗中勾选单张、多张或全选稿纸后导出为 A4 PDF 文档（PDF 中变量为蓝色、单位为琥珀色、结果为绿色）；无账号、无广告。</p>
   </div>
 </section>
 <div class="toast" id="toast"></div>
@@ -1171,7 +1221,14 @@ function renderSheet(focusIdx){
       const r=results[i];
       copyText(line+(r&&r.display?'  =  '+r.display:''),'已复制这一行');
     };
-    row.append(ln,wrap,res,btn);box.appendChild(row);
+    const insVar=document.createElement('button');insVar.className='ins-var';insVar.type='button';insVar.textContent='ƒ';insVar.title='插入变量名或结果';
+    insVar.onclick=()=>{
+      const a=assignInfo(line);
+      if(a){insertAtCursor(a.name);toast('已插入变量 '+a.name);return}
+      const v=resultValue(results[i]);
+      if(v!==null){insertAtCursor(v);toast('已插入结果 '+v)}
+    };
+    row.append(ln,wrap,res,btn,insVar);box.appendChild(row);
   });
   if(focusIdx!==undefined){
     const inputs=box.querySelectorAll('.expr');
@@ -1596,16 +1653,28 @@ $('setShowFormula').onchange=e=>{state.settings.showVarFormula=e.target.checked;
 let pwaPrompt=null;
 (function bindPwa(){
   const btn=$('btnInstall');
+  const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const iosStandalone=window.navigator.standalone===true;
   if(btn){
-    btn.onclick=async()=>{
-      if(!pwaPrompt){ toast('请使用浏览器地址栏或菜单中的「安装 SimbaCalc」'); return; }
-      const p=pwaPrompt; pwaPrompt=null;
-      try{
-        p.prompt();
-        const c=await p.userChoice;
-        if(c&&c.outcome==='accepted'){ btn.style.display='none'; toast('已安装到桌面，可从桌面图标打开'); }
-      }catch(e){}
-    };
+    if(isIOS && !iosStandalone){
+      btn.textContent='⤓ 添加到主屏幕';
+      btn.style.display='';
+      btn.onclick=()=>{
+        openDialog({title:'添加到 iPhone 主屏幕',
+          message:'在 Safari 底部点「分享」按钮（方框带向上箭头），选「添加到主屏幕」，再点右上角「添加」。\n\n之后从主屏幕图标打开，可全屏使用并离线计算（汇率更新需联网）。',
+          okText:'知道了',cancelText:'关闭'});
+      };
+    }else{
+      btn.onclick=async()=>{
+        if(!pwaPrompt){ toast('请使用浏览器地址栏或菜单中的「安装 SimbaCalc」'); return; }
+        const p=pwaPrompt; pwaPrompt=null;
+        try{
+          p.prompt();
+          const c=await p.userChoice;
+          if(c&&c.outcome==='accepted'){ btn.style.display='none'; toast('已安装到桌面，可从桌面图标打开'); }
+        }catch(e){}
+      };
+    }
   }
   if(typeof window==='undefined'||!window.addEventListener) return;
   window.addEventListener('beforeinstallprompt',e=>{
