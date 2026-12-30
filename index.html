@@ -163,54 +163,56 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;f
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
 .toolbar{display:contents}
-.add-row,.touch-bar{display:none}
+.add-row,.touch-bar,.menu-btn{display:none}
 
-/* ===== 触摸优先的手机适配：算式在上、结果在下，44px 触控目标 ===== */
+/* ===== 手机竖屏：单行紧凑布局，顶栏收进菜单，键盘弹出时自动收起顶栏 ===== */
 @media (max-width:760px){
   html,body{height:calc(100dvh - var(--kb,0px));overscroll-behavior:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-  header{padding:10px 10px 0;flex:none}
-  .topbar{gap:8px;margin-bottom:8px;flex-wrap:wrap}
-  .brand{font-size:15.5px;gap:7px}
-  .logo{width:26px;height:26px}
-  .sub{font-size:11.5px}
+  header{padding:6px 8px 0;flex:none}
+  .topbar{gap:8px;margin-bottom:4px;flex-wrap:nowrap;align-items:center}
+  .brand{font-size:15px;gap:6px;flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+  .logo{width:24px;height:24px}
+  .sub{display:none}
   .spacer{display:none}
-  .toolbar{display:flex;width:100%;order:3;overflow-x:auto;gap:6px;padding:1px 0 5px;scrollbar-width:none;touch-action:pan-x}
-  .toolbar::-webkit-scrollbar{display:none}
-  .toolbar .btn{flex:none;min-height:44px;padding:0 12px;font-size:13.5px}
-  .toolbar #btnSet{order:-1}
+  .menu-btn{display:flex;align-items:center;gap:4px;flex:none;min-height:38px;padding:0 12px;font-size:13.5px;border-radius:8px}
+  .toolbar{display:none;position:fixed;top:52px;right:8px;left:auto;width:min(232px,74vw);flex-direction:column;align-items:stretch;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.45);padding:6px;z-index:70}
+  .toolbar.open{display:flex}
+  .toolbar .btn{flex:none;min-height:44px;padding:0 14px;font-size:14.5px;text-align:left;border-color:transparent;background:transparent;border-radius:8px}
+  .toolbar .btn:active{background:var(--panel2)}
+  .toolbar .btn.primary{background:var(--accent);color:#fff}
   .toolbar #btnInstall{order:-2}
-  .tabs{padding-bottom:6px}
-  .tab{min-height:44px;padding:0 12px;font-size:14px}
-  .tab .x{padding:10px 8px 10px 12px;margin:-10px -4px -10px 2px;font-size:18px}
+  .toolbar #btnSet{order:-1}
+  .tabs{padding-bottom:4px}
+  .tab{min-height:36px;padding:0 10px;font-size:13px;border-radius:7px}
+  .tab .x{padding:8px 6px 8px 10px;margin:-8px -2px -8px 0;font-size:16px}
   .cols{display:none}
-  .workspace{padding:8px 10px 0}
-  .sheet{padding:4px 0;overscroll-behavior:contain}
-  .row{flex-wrap:wrap;align-items:center;min-height:86px;padding:5px 8px;gap:0}
-  .ln{width:26px;padding-right:6px;font-size:12px;align-self:flex-start;margin-top:15px}
-  .expr-wrap{flex:1 1 calc(100% - 30px);min-width:0;min-height:44px}
-  .expr-hl,.expr{font-size:16px}
-  .res{width:100%;flex:1 1 100%;justify-content:flex-end;align-items:center;gap:8px;padding:0 96px 0 8px;font-size:18px;min-height:44px;white-space:normal;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
+  .workspace{padding:5px 6px 0}
+  .sheet{padding:2px 0;overscroll-behavior:contain}
+  .row{flex-wrap:nowrap;align-items:center;min-height:42px;padding:2px 6px;gap:0}
+  .ln{width:20px;padding-right:4px;font-size:10.5px;align-self:center;margin-top:0}
+  .expr-wrap{flex:1 1 0;min-width:0;min-height:40px}
+  .expr-hl,.expr{font-size:16px;padding:0 2px}
+  .res{width:auto;flex:0 1 auto;max-width:48%;justify-content:flex-end;align-items:center;gap:5px;padding:0 2px 0 6px;font-size:15px;min-height:40px;white-space:normal;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
   .res .rf{display:none}
-  .res .rv{font-size:18px;white-space:normal;text-align:right;overflow-wrap:anywhere}
-  .res .ru{white-space:nowrap}
-  .res.err{font-size:13px}
+  .res .rv{font-size:15px;text-align:right;overflow-wrap:anywhere}
+  .res .ru{font-size:11px;margin-left:0;white-space:nowrap}
+  .res.err{font-size:12px}
   .res.note{font-size:12px}
-  .row-copy,.ins-var{position:absolute;bottom:6px;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;opacity:1;font-size:18px;margin:0}
-  .row:hover .row-copy{opacity:1}
-  .ins-var{right:58px;border-color:color-mix(in srgb,var(--accent) 45%,var(--line));color:var(--accent)}
-  .row-copy{right:8px}
-  .add-row{display:block;width:100%;min-height:44px;margin:6px 0 0;border:1px dashed var(--line);border-radius:8px;background:transparent;color:var(--accent);font-size:14px;font-weight:600;cursor:pointer;touch-action:manipulation}
-  footer{padding:6px 8px calc(8px + env(safe-area-inset-bottom));gap:6px;flex-direction:column;align-items:stretch}
-  .touch-bar{display:flex;width:100%;overflow-x:auto;gap:5px;scrollbar-width:none;touch-action:pan-x}
+  .row-copy,.ins-var{display:none}
+  .add-row{display:block;width:100%;min-height:38px;margin:4px 0 0;border:1px dashed var(--line);border-radius:8px;background:transparent;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;touch-action:manipulation}
+  footer{padding:4px 6px calc(6px + env(safe-area-inset-bottom));gap:4px;flex-direction:column;align-items:stretch}
+  .touch-bar{display:flex;width:100%;overflow-x:auto;gap:4px;scrollbar-width:none;touch-action:pan-x}
   .touch-bar::-webkit-scrollbar{display:none}
-  .touch-bar button{flex:none;min-width:44px;height:44px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font-family:var(--mono);font-size:19px;font-weight:600;cursor:pointer;touch-action:manipulation}
-  .touch-bar button.more{font-family:var(--sans);font-size:13px;font-weight:500;color:var(--accent);min-width:68px}
-  .quick{display:none;width:100%;overflow-x:auto;gap:5px;scrollbar-width:none}
+  .touch-bar button{flex:none;min-width:38px;height:38px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font-family:var(--mono);font-size:17px;font-weight:600;cursor:pointer;touch-action:manipulation}
+  .touch-bar button.more{font-family:var(--sans);font-size:12.5px;font-weight:500;color:var(--accent);min-width:62px}
+  .quick{display:none;width:100%;overflow-x:auto;gap:4px;scrollbar-width:none}
   .quick.open{display:flex}
   .quick::-webkit-scrollbar{display:none}
-  .quick button{flex:none;min-height:44px;padding:0 12px;font-size:13px}
+  .quick button{flex:none;min-height:38px;padding:0 11px;font-size:12.5px}
   .hint{display:none}
-  .toast{bottom:calc(76px + env(safe-area-inset-bottom) + var(--kb,0px))}
+  .toast{bottom:calc(58px + env(safe-area-inset-bottom) + var(--kb,0px));font-size:13px;padding:6px 12px}
+  body.editing header{display:none}
+  body.editing .workspace{padding-top:6px}
   .btn:active,.tab:active,.quick button:active,.touch-bar button:active,.add-row:active{transform:scale(.97);filter:brightness(1.12)}
   .drawer{width:100vw;max-width:100vw;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
   .set select,.set input[type=number]{min-height:42px;font-size:14px}
@@ -232,7 +234,8 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;f
   <div class="topbar">
     <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><defs><rect id="sc-ray" x="230" y="104" width="52" height="98" rx="26"/></defs><rect width="512" height="512" rx="112" fill="#1c2331"/><g transform="translate(256 256) scale(.92) translate(-256 -256)"><g fill="#c99a52"><use href="#sc-ray"/><use href="#sc-ray" transform="rotate(30 256 256)"/><use href="#sc-ray" transform="rotate(60 256 256)"/><use href="#sc-ray" transform="rotate(90 256 256)"/><use href="#sc-ray" transform="rotate(120 256 256)"/><use href="#sc-ray" transform="rotate(150 256 256)"/><use href="#sc-ray" transform="rotate(180 256 256)"/><use href="#sc-ray" transform="rotate(210 256 256)"/><use href="#sc-ray" transform="rotate(240 256 256)"/><use href="#sc-ray" transform="rotate(270 256 256)"/><use href="#sc-ray" transform="rotate(300 256 256)"/><use href="#sc-ray" transform="rotate(330 256 256)"/></g><circle cx="158" cy="176" r="32" fill="#c99a52"/><circle cx="354" cy="176" r="32" fill="#c99a52"/><circle cx="158" cy="176" r="16" fill="#f0d7a8"/><circle cx="354" cy="176" r="16" fill="#f0d7a8"/><circle cx="256" cy="262" r="104" fill="#f0d7a8"/><circle cx="220" cy="250" r="9" fill="#1c2331"/><circle cx="292" cy="250" r="9" fill="#1c2331"/><path d="M244 278 L268 278 L256 292 Z" fill="#1c2331"/><path d="M256 292 L256 301 M256 301 Q244 313 232 301 M256 301 Q268 313 280 301" fill="none" stroke="#1c2331" stroke-width="6" stroke-linecap="round"/></g></svg></span> SimbaCalc <span class="sub">笔记式实时计算器 · 纯本地</span></div>
     <div class="spacer"></div>
-    <div class="toolbar">
+    <button class="btn menu-btn" id="btnMenu" type="button" aria-label="打开菜单">☰ 菜单</button>
+    <div class="toolbar" id="toolbar">
     <button class="btn" id="btnCopyAll" title="复制当前稿纸全部算式与结果">复制整页</button>
     <button class="btn" id="btnExport" title="导出全部稿纸为 A4 PDF 文档">导出 PDF</button>
     <button class="btn" id="btnRates" title="联网更新汇率（失败时继续使用内置汇率）">更新汇率</button>
@@ -456,7 +459,7 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;f
 
   <div class="g-sec">
     <h4>本地版使用提示</h4>
-    <p><b>单击结果</b>复制结果值；<b>双击变量行的结果</b>把变量名插入当前算式；<b>手机触摸操作</b>：单击结果即插入变量名或结果值，点结果行右侧 <code>ƒ</code> 效果相同、<code>⧉</code> 复制整行；底部符号栏点按即可输入运算符且不收起软键盘，「⋯ 更多」展开日期与单位快捷按钮，「＋ 添加一行算式」新增行；长按稿纸标签可重命名、点 <code>×</code> 删除，顶栏「ƒ 变量」可查看并插入全部变量。彩色标签切换稿纸（双击重命名），<code>Enter</code> 换行、<code>↑↓</code> 移动、空行 <code>Backspace</code> 删除。所有数据仅保存在本机浏览器。<b>电脑端</b>：通过 https 或本机 localhost 打开时，点顶栏「⤓ 安装到桌面」或浏览器地址栏的安装图标，即可装成独立窗口的桌面应用。<b>iPhone / iPad</b>：在 Safari 底部点「分享」→「添加到主屏幕」（也可点顶栏「⤓ 添加到主屏幕」查看图示步骤），从主屏幕图标打开即全屏运行。首次联网打开后<b>断网也能继续计算和查看</b>（汇率更新需联网，离线沿用上次汇率或内置汇率）。可点顶栏「导出 PDF」，在弹窗中勾选单张、多张或全选稿纸后导出为 A4 PDF 文档（PDF 中变量为蓝色、单位为琥珀色、结果为绿色）；无账号、无广告。</p>
+    <p><b>单击结果</b>复制结果值；<b>双击变量行的结果</b>把变量名插入当前算式；<b>手机触摸操作</b>：顶栏右侧 <code>☰ 菜单</code> 集中了添加到主屏幕、复制整页、导出 PDF、更新汇率、变量、指南、主题与设置；每行算式与结果同一行显示，<b>单击结果</b>即插入变量名或结果值，<b>长按结果</b>复制整行；底部符号栏点按输入运算符且不收起软键盘，「⋯ 更多」展开日期与单位按钮，「＋ 添加一行算式」新增行；输入时顶栏自动收起腾出空间；长按稿纸标签重命名、点 <code>×</code> 删除。彩色标签切换稿纸（双击重命名），<code>Enter</code> 换行、<code>↑↓</code> 移动、空行 <code>Backspace</code> 删除。所有数据仅保存在本机浏览器。<b>电脑端</b>：通过 https 或本机 localhost 打开时，点顶栏「⤓ 安装到桌面」或浏览器地址栏的安装图标，即可装成独立窗口的桌面应用。<b>iPhone / iPad</b>：在 Safari 底部点「分享」→「添加到主屏幕」，或点 <code>☰ 菜单</code> 里的「⤓ 添加到主屏幕」查看图示步骤，从主屏幕图标打开即全屏运行。首次联网打开后<b>断网也能继续计算和查看</b>（汇率更新需联网，离线沿用上次汇率或内置汇率）。可点「导出 PDF」，在弹窗中勾选单张、多张或全选稿纸后导出为 A4 PDF 文档（PDF 中变量为蓝色、单位为琥珀色、结果为绿色）；无账号、无广告。</p>
   </div>
 </section>
 <div class="toast" id="toast"></div>
@@ -1252,17 +1255,36 @@ function renderSheet(focusIdx){
     inp.onscroll=()=>{const inner=hl.firstElementChild;if(inner)inner.style.transform='translateX('+(-(inp.scrollLeft||0))+'px)'};
     inp.onfocus=()=>{
       row.classList.add('focus');lastFocused=inp;
-      if(isTouchLayout()) setTimeout(()=>{try{row.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},80);
+      if(isTouchLayout()){
+        document.body.classList.add('editing');
+        setTimeout(()=>{try{row.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},80);
+      }
     };
-    inp.onblur=()=>row.classList.remove('focus');
+    inp.onblur=()=>{
+      row.classList.remove('focus');
+      if(isTouchLayout()){
+        setTimeout(()=>{const a=document.activeElement;if(!a||!a.classList||!a.classList.contains('expr'))document.body.classList.remove('editing')},140);
+      }
+    };
     const insertFromResult=()=>{
       const a=assignInfo(inp.value);
       if(a){insertAtCursor(a.name);toast('已插入变量 '+a.name);return}
       const v=resultValue(results[i]);
       if(v!==null){insertAtCursor(v);toast('已插入结果 '+v)}
     };
+    let resHold=null, resHeld=false;
+    res.addEventListener('touchstart',()=>{
+      if(!isTouchLayout())return;
+      resHeld=false;
+      resHold=setTimeout(()=>{resHeld=true;const r=results[i];copyText(inp.value+(r&&r.display?'  =  '+r.display:''),'已复制这一行')},520);
+    },{passive:true});
+    const endHold=()=>{if(resHold){clearTimeout(resHold);resHold=null}};
+    res.addEventListener('touchend',endHold);
+    res.addEventListener('touchmove',endHold);
+    res.addEventListener('touchcancel',endHold);
     res.onclick=()=>{
       clearTimeout(res._clickTimer);
+      if(resHeld){resHeld=false;return}
       if(isTouchLayout()){insertFromResult();return}
       res._clickTimer=setTimeout(()=>{const v=resultValue(results[i]);if(v!==null)copyText(v,'已复制结果')},220);
     };
@@ -1697,6 +1719,24 @@ $('btnMoreIns').onclick=()=>{
   const open=$('quickBar').classList.toggle('open');
   $('btnMoreIns').textContent=open?'收起':'⋯ 更多';
 };
+/* 手机菜单：☰ 展开/收起，点菜单项或空白处关闭 */
+(function bindMenu(){
+  const btn=$('btnMenu'), bar=$('toolbar');
+  if(!btn||!bar)return;
+  const close=()=>{bar.classList.remove('open');btn.setAttribute('aria-expanded','false')};
+  btn.setAttribute('aria-expanded','false');
+  btn.onclick=e=>{
+    e.stopPropagation();
+    const open=bar.classList.toggle('open');
+    btn.setAttribute('aria-expanded',open?'true':'false');
+  };
+  bar.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.btn'))close()});
+  document.addEventListener('pointerdown',e=>{
+    if(!bar.classList.contains('open'))return;
+    if(bar.contains(e.target)||e.target===btn||(btn.contains&&btn.contains(e.target)))return;
+    close();
+  });
+})();
 $('btnAddRow').onclick=()=>{
   const sh=state.sheets[state.active];
   sh.lines.push('');save();renderSheet(sh.lines.length-1);
