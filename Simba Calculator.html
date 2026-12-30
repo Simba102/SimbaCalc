@@ -212,8 +212,8 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;f
   .kp-bar button{flex:1;min-width:0;height:32px;padding:0 4px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-family:var(--sans);font-size:12.5px;font-weight:500;white-space:nowrap;cursor:pointer;touch-action:manipulation}
   .kp-bar button.accent{color:var(--accent)}
   .kp-bar button:active{background:var(--panel2);color:var(--text)}
-  .kp-keys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-  .kp-keys button{height:44px;min-height:0;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);font-family:var(--mono);font-size:19px;font-weight:600;line-height:1;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+  .kp-keys{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+  .kp-keys button{height:44px;min-height:0;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);font-family:var(--mono);font-size:18px;font-weight:600;line-height:1;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
   .kp-keys button.op{color:var(--accent)}
   .kp-keys button.fn{color:var(--muted);font-size:17px}
   .kp-keys button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-size:17px}
@@ -292,36 +292,11 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;f
     <button type="button" data-k="天">天</button>
     <button type="button" data-act="today">今天</button>
     <button type="button" data-act="now">现在</button>
-    <button type="button" class="accent" data-act="ime">⌨ 中文</button>
+    <button type="button" class="accent" id="btnKpLayout" data-act="layout">ABC</button>
+    <button type="button" data-act="ime">⌨ 系统</button>
     <button type="button" data-act="hide">收起 ▾</button>
   </div>
-  <div class="kp-keys">
-    <button type="button" data-k="7">7</button>
-    <button type="button" data-k="8">8</button>
-    <button type="button" data-k="9">9</button>
-    <button type="button" class="op" data-k="/" aria-label="除以">÷</button>
-    <button type="button" class="fn" data-act="back" aria-label="退格">⌫</button>
-    <button type="button" data-k="4">4</button>
-    <button type="button" data-k="5">5</button>
-    <button type="button" data-k="6">6</button>
-    <button type="button" class="op" data-k="*" aria-label="乘以">×</button>
-    <button type="button" class="op" data-k="(">(</button>
-    <button type="button" data-k="1">1</button>
-    <button type="button" data-k="2">2</button>
-    <button type="button" data-k="3">3</button>
-    <button type="button" class="op" data-k="-" aria-label="减去">−</button>
-    <button type="button" class="op" data-k=")">)</button>
-    <button type="button" data-k="0">0</button>
-    <button type="button" data-k=".">.</button>
-    <button type="button" class="op" data-k="%" aria-label="百分号">%</button>
-    <button type="button" class="op" data-k="+" aria-label="加上">+</button>
-    <button type="button" class="primary" data-k="=" aria-label="等于">=</button>
-    <button type="button" class="op" data-k="√" aria-label="开平方">√</button>
-    <button type="button" class="op" data-k="π" aria-label="圆周率">π</button>
-    <button type="button" class="fn" data-k="; " aria-label="备注">；</button>
-    <button type="button" class="fn" data-k=" -> " aria-label="换算箭头">→</button>
-    <button type="button" class="op" data-act="enter" aria-label="换行">↵</button>
-  </div>
+  <div class="kp-keys" id="kpKeys"></div>
 </div>
 
 <div class="mask" id="mask"></div>
@@ -509,7 +484,7 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;f
 
   <div class="g-sec">
     <h4>本地版使用提示</h4>
-    <p><b>单击结果</b>复制结果值；<b>双击变量行的结果</b>把变量名插入当前算式；<b>手机触摸操作</b>：顶栏右侧 <code>☰ 菜单</code> 集中了添加到主屏幕、复制整页、导出 PDF、更新汇率、变量、指南、主题与设置；每行算式与结果同一行显示，<b>单击结果</b>即插入变量名或结果值，<b>长按结果</b>复制整行；点任一算式行会从底部升起<b>计算器自带键盘</b>（数字、四则运算、括号、百分号、√、π、<code>＝</code> 等号、退格、回车换行，以及 <code>；</code> 备注、<code>→</code> 换算、<code>天</code>、今天、现在），<b>不调起系统输入法</b>；等号用于给变量赋值（如 <code>收入 = 59 * 120</code>），算式末尾多按的等号会自动忽略，像普通计算器一样按 <code>12+3=</code> 也直接出结果；要写中文变量名或备注时点键盘栏 <code>⌨ 中文</code> 改用系统输入法，按「完成」回到自带键盘；未输入时右下角圆形 <code>＋</code> 新增一行；<b>输入时顶栏、稿纸标签与添加按钮全部自动收起</b>，点键盘栏「收起 ▾」或算式区空白处退出输入并恢复；长按稿纸标签重命名、点 <code>×</code> 删除。彩色标签切换稿纸（双击重命名），<code>Enter</code> 换行、<code>↑↓</code> 移动、空行 <code>Backspace</code> 删除。所有数据仅保存在本机浏览器。<b>电脑端</b>：通过 https 或本机 localhost 打开时，点顶栏「⤓ 安装到桌面」或浏览器地址栏的安装图标，即可装成独立窗口的桌面应用。<b>iPhone / iPad</b>：在 Safari 底部点「分享」→「添加到主屏幕」，或点 <code>☰ 菜单</code> 里的「⤓ 添加到主屏幕」查看图示步骤，从主屏幕图标打开即全屏运行。首次联网打开后<b>断网也能继续计算和查看</b>（汇率更新需联网，离线沿用上次汇率或内置汇率）。可点「导出 PDF」，在弹窗中勾选单张、多张或全选稿纸后导出为 A4 PDF 文档（PDF 中变量为蓝色、单位为琥珀色、结果为绿色）；无账号、无广告。</p>
+    <p><b>单击结果</b>复制结果值；<b>双击变量行的结果</b>把变量名插入当前算式；<b>手机触摸操作</b>：顶栏右侧 <code>☰ 菜单</code> 集中了添加到主屏幕、复制整页、导出 PDF、更新汇率、变量、指南、主题与设置；每行算式与结果同一行显示，<b>单击结果</b>即插入变量名或结果值，<b>长按结果</b>复制整行；点任一算式行会从底部升起<b>计算器自带键盘</b>（数字、四则运算、括号、百分号、√、π、<code>＝</code> 等号、退格、回车换行，以及 <code>；</code> 备注、<code>→</code> 换算、<code>天</code>、今天、现在），点键盘栏 <code>ABC / 123</code> 可在<b>英文字母</b>与数字布局间切换，含大小写 <code>⇧</code>、空格、逗号、下划线，写英文变量名与备注全程不用切系统输入法；<b>不调起系统输入法</b>；等号用于给变量赋值（如 <code>收入 = 59 * 120</code>），算式末尾多按的等号会自动忽略，像普通计算器一样按 <code>12+3=</code> 也直接出结果；仅在需要中文字符时点 <code>⌨ 系统</code>；未输入时右下角圆形 <code>＋</code> 新增一行；在整行上<b>左右滑动可删除该行</b>（可撤销）；点键盘栏「收起 ▾」或算式区空白处退出输入；长按稿纸标签重命名、点 <code>×</code> 删除。彩色标签切换稿纸（双击重命名），<code>Enter</code> 换行、<code>↑↓</code> 移动、空行 <code>Backspace</code> 删除。所有数据仅保存在本机浏览器。<b>电脑端</b>：通过 https 或本机 localhost 打开时，点顶栏「⤓ 安装到桌面」或浏览器地址栏的安装图标，即可装成独立窗口的桌面应用。<b>iPhone / iPad</b>：在 Safari 底部点「分享」→「添加到主屏幕」，或点 <code>☰ 菜单</code> 里的「⤓ 添加到主屏幕」查看图示步骤，从主屏幕图标打开即全屏运行。首次联网打开后<b>断网也能继续计算和查看</b>（汇率更新需联网，离线沿用上次汇率或内置汇率）。可点「导出 PDF」，在弹窗中勾选单张、多张或全选稿纸后导出为 A4 PDF 文档（PDF 中变量为蓝色、单位为琥珀色、结果为绿色）；无账号、无广告。</p>
   </div>
 </section>
 <div class="toast" id="toast"></div>
@@ -1662,14 +1637,58 @@ function kpPosFromX(inp,clientX){
 }
 function fmtDate(d){const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())}`}
 function fmtTime(d){const p=n=>String(n).padStart(2,'0');return `${p(d.getHours())}:${p(d.getMinutes())}`}
+/* 自带键盘布局：数字/运算 与 ABC 英文字母同为 5 行×6 列，切换不抖动 */
+const KP_LAYOUTS={
+  num:[
+    {k:'7'},{k:'8'},{k:'9'},{k:'/',l:'÷',c:'op'},{k:'*',l:'×',c:'op'},{act:'back',l:'⌫',c:'fn'},
+    {k:'4'},{k:'5'},{k:'6'},{k:'-',l:'−',c:'op'},{k:'('},{k:'; ',l:'；',c:'fn'},
+    {k:'1'},{k:'2'},{k:'3'},{k:'+'},{k:')'},{k:' -> ',l:'→',c:'fn'},
+    {k:'0'},{k:'.'},{k:'%',c:'op'},{k:'^',c:'op'},{k:'√',c:'op'},{k:'π',c:'op'},
+    {k:'=',c:'primary'},{act:'enter',l:'↵',c:'fn'},{k:' '},{k:':',l:':'},{k:',',l:','},{k:'_',l:'_'}
+  ],
+  abc:[
+    {k:'q'},{k:'w'},{k:'e'},{k:'r'},{k:'t'},{k:'y'},
+    {k:'u'},{k:'i'},{k:'o'},{k:'p'},{k:'a'},{k:'s'},
+    {k:'d'},{k:'f'},{k:'g'},{k:'h'},{k:'j'},{k:'k'},
+    {k:'l'},{k:'z'},{k:'x'},{k:'c'},{k:'v'},{k:'b'},
+    {k:'n'},{k:'m'},{act:'shift',l:'⇧',c:'fn'},{k:' '},{act:'back',l:'⌫',c:'fn'},{act:'enter',l:'↵',c:'fn'}
+  ]
+};
+let kpLayout='num',kpShift=false;
+function kpRenderKeys(){
+  const box=$('kpKeys');if(!box)return;
+  box.innerHTML='';
+  KP_LAYOUTS[kpLayout].forEach(spec=>{
+    const b=document.createElement('button');b.type='button';
+    if(spec.c)b.className=spec.c;
+    let label=spec.l||spec.k;
+    if(kpLayout==='abc'&&spec.k&&spec.k.length===1&&/[a-z]/.test(spec.k)){
+      label=kpShift?spec.k.toUpperCase():spec.k;
+      b.dataset.k=label;
+    }else if(spec.k!==undefined)b.dataset.k=spec.k;
+    if(spec.act)b.dataset.act=spec.act;
+    b.textContent=label===' '?'␣':label;
+    box.appendChild(b);
+  });
+  const lay=$('btnKpLayout');if(lay)lay.textContent=kpLayout==='num'?'ABC':'123';
+}
 (function bindKeypad(){
   const pad=$('keypad');if(!pad)return;
+  kpRenderKeys();
   pad.addEventListener('pointerdown',e=>{
     const b=e.target.closest&&e.target.closest('button');if(!b)return;
     e.preventDefault();
     if(!kp.active)return;
-    if(b.dataset.k!==undefined){kpInsert(b.dataset.k);return}
     const act=b.dataset.act;
+    if(act==='layout'){
+      kpLayout=kpLayout==='num'?'abc':'num';kpShift=false;kpRenderKeys();return;
+    }
+    if(act==='shift'){kpShift=!kpShift;kpRenderKeys();return}
+    if(b.dataset.k!==undefined){
+      kpInsert(b.dataset.k);
+      if(kpShift&&kpLayout==='abc'&&b.dataset.k.length===1&&/[A-Z]/.test(b.dataset.k)){kpShift=false;kpRenderKeys()}
+      return;
+    }
     if(act==='back')kpBack();
     else if(act==='enter')kpEnter();
     else if(act==='today')kpInsert(fmtDate(new Date()));
@@ -2044,13 +2063,19 @@ $('sheet').addEventListener('click',e=>{
 (function bindKeyboard(){
   if(typeof window==='undefined'||!window.visualViewport||!document.documentElement.style.setProperty)return;
   const vv=window.visualViewport;
-  const sync=()=>{
-    if(!isTouchLayout()){document.documentElement.style.setProperty('--kb','0px');return}
-    const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
-    document.documentElement.style.setProperty('--kb',(kb>120?kb:0)+'px');
+  let timer=null,last='0px';
+  const apply=()=>{
+    timer=null;
+    let px='0px';
+    if(isTouchLayout()&&document.body.classList.contains('ime')){
+      const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+      if(kb>120)px=kb+'px';
+    }
+    if(px!==last){last=px;document.documentElement.style.setProperty('--kb',px)}
   };
+  const sync=()=>{if(timer)clearTimeout(timer);timer=setTimeout(apply,120)};
   vv.addEventListener('resize',sync);vv.addEventListener('scroll',sync);
-  window.addEventListener('resize',sync);sync();
+  window.addEventListener('resize',sync);apply();
 })();
 $('btnDate').onclick=()=>{const d=new Date();const p=n=>String(n).padStart(2,'0');insertAtCursor(`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())}`)};
 $('btnTime').onclick=()=>{const d=new Date();const p=n=>String(n).padStart(2,'0');insertAtCursor(`${p(d.getHours())}:${p(d.getMinutes())}`)};
