@@ -5,7 +5,7 @@
  *  - 跨域请求（如 ExchangeRate-API 汇率接口）：不拦截，完全交给浏览器直连
  * 修改页面后如需强制刷新离线副本，把 CACHE 版本号 +1 即可。
  */
-const CACHE = 'simba-calculator-pwa-v13';
+const CACHE = 'simba-calculator-pwa-v14';
 const ASSETS = [
   './',
   './index.html',
