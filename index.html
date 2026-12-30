@@ -163,47 +163,64 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;f
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
 .toolbar{display:contents}
+.add-row,.touch-bar{display:none}
 
-/* ===== 手机竖屏适配：算式在上、结果在下，触摸友好 ===== */
+/* ===== 触摸优先的手机适配：算式在上、结果在下，44px 触控目标 ===== */
 @media (max-width:760px){
-  html,body{height:100%;height:100dvh;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
-  header{padding:10px 10px 0}
+  html,body{height:calc(100dvh - var(--kb,0px));overscroll-behavior:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  header{padding:10px 10px 0;flex:none}
   .topbar{gap:8px;margin-bottom:8px;flex-wrap:wrap}
   .brand{font-size:15.5px;gap:7px}
   .logo{width:26px;height:26px}
   .sub{font-size:11.5px}
   .spacer{display:none}
-  .toolbar{display:flex;width:100%;order:3;overflow-x:auto;gap:6px;padding:1px 0 5px;scrollbar-width:none}
+  .toolbar{display:flex;width:100%;order:3;overflow-x:auto;gap:6px;padding:1px 0 5px;scrollbar-width:none;touch-action:pan-x}
   .toolbar::-webkit-scrollbar{display:none}
-  .toolbar .btn{flex:none;padding:7px 11px;font-size:13px}
+  .toolbar .btn{flex:none;min-height:44px;padding:0 12px;font-size:13.5px}
   .toolbar #btnSet{order:-1}
   .toolbar #btnInstall{order:-2}
   .tabs{padding-bottom:6px}
-  .tab{padding:8px 12px;font-size:14px}
+  .tab{min-height:44px;padding:0 12px;font-size:14px}
+  .tab .x{padding:10px 8px 10px 12px;margin:-10px -4px -10px 2px;font-size:18px}
   .cols{display:none}
   .workspace{padding:8px 10px 0}
-  .sheet{padding:4px 0}
-  .row{flex-wrap:wrap;align-items:center;min-height:58px;padding:7px 8px 6px;gap:0}
-  .ln{width:26px;padding-right:6px;font-size:12px;align-self:flex-start;margin-top:10px}
-  .expr-wrap{flex:1 1 calc(100% - 34px);min-width:0;min-height:34px}
+  .sheet{padding:4px 0;overscroll-behavior:contain}
+  .row{flex-wrap:wrap;align-items:center;min-height:92px;padding:6px 8px;gap:0}
+  .ln{width:26px;padding-right:6px;font-size:12px;align-self:flex-start;margin-top:15px}
+  .expr-wrap{flex:1 1 calc(100% - 30px);min-width:0;min-height:44px}
   .expr-hl,.expr{font-size:16px}
-  .res{width:auto;flex:1 1 auto;justify-content:flex-end;gap:8px;padding:3px 0 0 32px;font-size:16px;min-height:30px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-  .res .rf{font-size:12px;text-align:left;line-height:1.4}
+  .res{width:100%;flex:1 1 100%;justify-content:flex-end;align-items:center;gap:8px;padding:2px 96px 2px 32px;font-size:17px;min-height:48px;white-space:normal;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
+  .res .rf{font-size:12px;text-align:left;line-height:1.35}
+  .res .rv{font-size:17px;white-space:normal;text-align:right;overflow-wrap:anywhere}
+  .res .ru{white-space:nowrap}
   .res.err{font-size:13px}
   .res.note{font-size:12px}
-  .row-copy{position:absolute;right:6px;top:6px;opacity:.6;min-width:24px;text-align:center}
-  .row:hover .row-copy{opacity:.6}
-  .ins-var{display:grid}
-  footer{padding:8px 10px calc(10px + env(safe-area-inset-bottom));gap:6px}
-  .quick{flex:1;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .row-copy,.ins-var{position:absolute;bottom:6px;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;opacity:1;font-size:18px;margin:0}
+  .row:hover .row-copy{opacity:1}
+  .ins-var{right:58px;border-color:color-mix(in srgb,var(--accent) 45%,var(--line));color:var(--accent)}
+  .row-copy{right:8px}
+  .add-row{display:block;width:100%;min-height:44px;margin:6px 0 0;border:1px dashed var(--line);border-radius:8px;background:transparent;color:var(--accent);font-size:14px;font-weight:600;cursor:pointer;touch-action:manipulation}
+  footer{padding:6px 8px calc(8px + env(safe-area-inset-bottom));gap:6px;flex-direction:column;align-items:stretch}
+  .touch-bar{display:flex;width:100%;overflow-x:auto;gap:5px;scrollbar-width:none;touch-action:pan-x}
+  .touch-bar::-webkit-scrollbar{display:none}
+  .touch-bar button{flex:none;min-width:44px;height:44px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font-family:var(--mono);font-size:19px;font-weight:600;cursor:pointer;touch-action:manipulation}
+  .touch-bar button.more{font-family:var(--sans);font-size:13px;font-weight:500;color:var(--accent);min-width:68px}
+  .quick{display:none;width:100%;overflow-x:auto;gap:5px;scrollbar-width:none}
+  .quick.open{display:flex}
   .quick::-webkit-scrollbar{display:none}
-  .quick button{flex:none;padding:8px 10px;font-size:13px}
+  .quick button{flex:none;min-height:44px;padding:0 12px;font-size:13px}
   .hint{display:none}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom) + var(--kb,0px))}
+  .btn:active,.tab:active,.quick button:active,.touch-bar button:active,.add-row:active{transform:scale(.97);filter:brightness(1.12)}
   .drawer{width:100vw;max-width:100vw;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+  .set select,.set input[type=number]{min-height:42px;font-size:14px}
   .manual-grid{grid-template-columns:1fr}
+  .manual-item input{min-height:38px}
   .dlg{width:calc(100vw - 20px);max-height:86dvh;overflow:auto;padding:18px}
+  .dlg-actions .btn{min-height:44px;padding:0 16px}
   .guide{width:calc(100vw - 12px);max-height:88dvh;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
   .guide h2{font-size:17px}
+  .try-btn{min-height:40px;padding:0 12px}
   .g-quick{grid-template-columns:1fr}
   .g-tbl table{font-size:11.5px}
   .g-tbl th,.g-tbl td{padding:4px 5px}
@@ -232,10 +249,25 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;f
 <div class="workspace">
   <div class="cols"><span class="c-expr">算式（左侧输入，右侧实时出结果）</span><span class="c-res">结果 · 点击可复制</span></div>
   <div class="sheet" id="sheet"></div>
+  <button class="add-row" id="btnAddRow" type="button">＋ 添加一行算式</button>
 </div>
 
 <footer>
-  <div class="quick">
+  <div class="touch-bar" id="touchBar">
+    <button type="button" data-sym="+">+</button>
+    <button type="button" data-sym="-">−</button>
+    <button type="button" data-sym="*">×</button>
+    <button type="button" data-sym="/">÷</button>
+    <button type="button" data-sym="(">(</button>
+    <button type="button" data-sym=")">)</button>
+    <button type="button" data-sym="%">%</button>
+    <button type="button" data-sym="√">√</button>
+    <button type="button" data-sym=" -> ">→</button>
+    <button type="button" data-sym="π">π</button>
+    <button type="button" data-sym="; ">；</button>
+    <button type="button" class="more" id="btnMoreIns">⋯ 更多</button>
+  </div>
+  <div class="quick" id="quickBar">
     <button data-ins="√">√ 根号</button>
     <button data-ins=" -> ">→ 换算</button>
     <button data-ins="; ">；备注</button>
@@ -424,7 +456,7 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;f
 
   <div class="g-sec">
     <h4>本地版使用提示</h4>
-    <p><b>单击结果</b>复制结果值；<b>双击变量行的结果</b>把变量名插入当前算式；手机上可点结果行右侧的 <code>ƒ</code> 按钮，或顶栏「ƒ 变量」查看与插入全部变量。彩色标签切换稿纸（双击重命名），<code>Enter</code> 换行、<code>↑↓</code> 移动、空行 <code>Backspace</code> 删除。所有数据仅保存在本机浏览器。<b>电脑端</b>：通过 https 或本机 localhost 打开时，点顶栏「⤓ 安装到桌面」或浏览器地址栏的安装图标，即可装成独立窗口的桌面应用。<b>iPhone / iPad</b>：在 Safari 底部点「分享」→「添加到主屏幕」（也可点顶栏「⤓ 添加到主屏幕」查看图示步骤），从主屏幕图标打开即全屏运行。首次联网打开后<b>断网也能继续计算和查看</b>（汇率更新需联网，离线沿用上次汇率或内置汇率）。可点顶栏「导出 PDF」，在弹窗中勾选单张、多张或全选稿纸后导出为 A4 PDF 文档（PDF 中变量为蓝色、单位为琥珀色、结果为绿色）；无账号、无广告。</p>
+    <p><b>单击结果</b>复制结果值；<b>双击变量行的结果</b>把变量名插入当前算式；<b>手机触摸操作</b>：单击结果即插入变量名或结果值，点结果行右侧 <code>ƒ</code> 效果相同、<code>⧉</code> 复制整行；底部符号栏点按即可输入运算符且不收起软键盘，「⋯ 更多」展开日期与单位快捷按钮，「＋ 添加一行算式」新增行；长按稿纸标签可重命名、点 <code>×</code> 删除，顶栏「ƒ 变量」可查看并插入全部变量。彩色标签切换稿纸（双击重命名），<code>Enter</code> 换行、<code>↑↓</code> 移动、空行 <code>Backspace</code> 删除。所有数据仅保存在本机浏览器。<b>电脑端</b>：通过 https 或本机 localhost 打开时，点顶栏「⤓ 安装到桌面」或浏览器地址栏的安装图标，即可装成独立窗口的桌面应用。<b>iPhone / iPad</b>：在 Safari 底部点「分享」→「添加到主屏幕」（也可点顶栏「⤓ 添加到主屏幕」查看图示步骤），从主屏幕图标打开即全屏运行。首次联网打开后<b>断网也能继续计算和查看</b>（汇率更新需联网，离线沿用上次汇率或内置汇率）。可点顶栏「导出 PDF」，在弹窗中勾选单张、多张或全选稿纸后导出为 A4 PDF 文档（PDF 中变量为蓝色、单位为琥珀色、结果为绿色）；无账号、无广告。</p>
   </div>
 </section>
 <div class="toast" id="toast"></div>
@@ -969,6 +1001,7 @@ function load(){
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){} }
 let results=[], lastFocused=null;
 const $=id=>document.getElementById(id);
+const isTouchLayout=()=>!!(window.matchMedia&&window.matchMedia('(max-width:760px)').matches);
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),2200)}
 function copyText(txt,msg){
   if(!txt) return;
@@ -1146,6 +1179,19 @@ function renderTabs(){
         sh.name=v;save();renderTabs();toast('已重命名为「'+v+'」');
       });
     };
+    let holdTimer=null;
+    const cancelHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null}};
+    d.addEventListener('touchstart',e=>{
+      if(e.target.classList.contains('x'))return;
+      holdTimer=setTimeout(()=>{holdTimer=null;
+        promptDialog('重命名稿纸','给这张稿纸起个新名字：',sh.name,v=>{
+          if(v===sh.name)return;
+          sh.name=v;save();renderTabs();toast('已重命名为「'+v+'」');
+        });
+      },550);
+    },{passive:true});
+    d.addEventListener('touchend',cancelHold);
+    d.addEventListener('touchmove',cancelHold);
     el.appendChild(d);
   });
   const add=document.createElement('div');add.className='tab';add.style.color='var(--accent)';add.textContent='＋ 新建稿纸';
@@ -1204,30 +1250,33 @@ function renderSheet(focusIdx){
       }
     };
     inp.onscroll=()=>{const inner=hl.firstElementChild;if(inner)inner.style.transform='translateX('+(-(inp.scrollLeft||0))+'px)'};
-    inp.onfocus=()=>{row.classList.add('focus');lastFocused=inp};
+    inp.onfocus=()=>{
+      row.classList.add('focus');lastFocused=inp;
+      if(isTouchLayout()) setTimeout(()=>{try{row.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},80);
+    };
     inp.onblur=()=>row.classList.remove('focus');
+    const insertFromResult=()=>{
+      const a=assignInfo(inp.value);
+      if(a){insertAtCursor(a.name);toast('已插入变量 '+a.name);return}
+      const v=resultValue(results[i]);
+      if(v!==null){insertAtCursor(v);toast('已插入结果 '+v)}
+    };
     res.onclick=()=>{
       clearTimeout(res._clickTimer);
+      if(isTouchLayout()){insertFromResult();return}
       res._clickTimer=setTimeout(()=>{const v=resultValue(results[i]);if(v!==null)copyText(v,'已复制结果')},220);
     };
     res.ondblclick=()=>{
+      if(isTouchLayout())return;
       clearTimeout(res._clickTimer);
-      const a=assignInfo(line);
-      if(a){insertAtCursor(a.name);toast('已插入变量 '+a.name);return}
-      const v=resultValue(results[i]);
-      if(v!==null){insertAtCursor(v);toast('已插入结果 '+v)}
+      insertFromResult();
     };
     btn.onclick=()=>{
       const r=results[i];
-      copyText(line+(r&&r.display?'  =  '+r.display:''),'已复制这一行');
+      copyText(inp.value+(r&&r.display?'  =  '+r.display:''),'已复制这一行');
     };
     const insVar=document.createElement('button');insVar.className='ins-var';insVar.type='button';insVar.textContent='ƒ';insVar.title='插入变量名或结果';
-    insVar.onclick=()=>{
-      const a=assignInfo(line);
-      if(a){insertAtCursor(a.name);toast('已插入变量 '+a.name);return}
-      const v=resultValue(results[i]);
-      if(v!==null){insertAtCursor(v);toast('已插入结果 '+v)}
-    };
+    insVar.onclick=insertFromResult;
     row.append(ln,wrap,res,btn,insVar);box.appendChild(row);
   });
   if(focusIdx!==undefined){
@@ -1637,8 +1686,34 @@ $('btnApplyRates').onclick=()=>{
   save();refreshResults();updateRateStatus();toast('已应用 '+n+' 项手动汇率');
 };
 document.querySelectorAll('.quick [data-ins]').forEach(b=>{
+  b.onmousedown=e=>e.preventDefault();
   b.onclick=()=>insertAtCursor(b.dataset.ins);
 });
+/* 触摸符号栏：按下即插入，且不抢走输入框焦点/收起键盘 */
+document.querySelectorAll('.touch-bar [data-sym]').forEach(b=>{
+  b.addEventListener('pointerdown',e=>{e.preventDefault();insertAtCursor(b.dataset.sym)});
+});
+$('btnMoreIns').onclick=()=>{
+  const open=$('quickBar').classList.toggle('open');
+  $('btnMoreIns').textContent=open?'收起':'⋯ 更多';
+};
+$('btnAddRow').onclick=()=>{
+  const sh=state.sheets[state.active];
+  sh.lines.push('');save();renderSheet(sh.lines.length-1);
+  setTimeout(()=>{const el=$('sheet');el.scrollTop=el.scrollHeight},30);
+};
+/* 软键盘弹出时收缩可视高度，底部符号栏始终贴在键盘上方 */
+(function bindKeyboard(){
+  if(typeof window==='undefined'||!window.visualViewport||!document.documentElement.style.setProperty)return;
+  const vv=window.visualViewport;
+  const sync=()=>{
+    if(!isTouchLayout()){document.documentElement.style.setProperty('--kb','0px');return}
+    const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+    document.documentElement.style.setProperty('--kb',(kb>120?kb:0)+'px');
+  };
+  vv.addEventListener('resize',sync);vv.addEventListener('scroll',sync);
+  window.addEventListener('resize',sync);sync();
+})();
 $('btnDate').onclick=()=>{const d=new Date();const p=n=>String(n).padStart(2,'0');insertAtCursor(`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())}`)};
 $('btnTime').onclick=()=>{const d=new Date();const p=n=>String(n).padStart(2,'0');insertAtCursor(`${p(d.getHours())}:${p(d.getMinutes())}`)};
 $('setPercent').onchange=e=>{state.settings.percentMode=e.target.value;save();refreshResults()};
