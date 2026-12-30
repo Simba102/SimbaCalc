@@ -186,33 +186,37 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;f
   .tab{min-height:36px;padding:0 10px;font-size:13px;border-radius:7px}
   .tab .x{padding:8px 6px 8px 10px;margin:-8px -2px -8px 0;font-size:16px}
   .cols{display:none}
-  .workspace{padding:5px 6px 0}
-  .sheet{padding:2px 0;overscroll-behavior:contain}
-  .row{flex-wrap:nowrap;align-items:center;min-height:42px;padding:2px 6px;gap:0}
-  .ln{width:20px;padding-right:4px;font-size:10.5px;align-self:center;margin-top:0}
-  .expr-wrap{flex:1 1 0;min-width:0;min-height:40px}
+  .workspace{position:relative;padding:4px 6px 0}
+  .sheet{padding:2px 0 48px;overscroll-behavior:contain}
+  .row{flex-wrap:nowrap;align-items:center;min-height:38px;padding:1px 6px;gap:0}
+  .ln{width:18px;padding-right:3px;font-size:10px;align-self:center;margin-top:0}
+  .expr-wrap{flex:1 1 0;min-width:0;min-height:36px}
   .expr-hl,.expr{font-size:16px;padding:0 2px}
-  .res{width:auto;flex:0 1 auto;max-width:48%;justify-content:flex-end;align-items:center;gap:5px;padding:0 2px 0 6px;font-size:15px;min-height:40px;white-space:normal;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
+  .res{width:auto;flex:0 1 auto;max-width:48%;justify-content:flex-end;align-items:center;gap:5px;padding:0 2px 0 6px;font-size:14.5px;min-height:36px;white-space:normal;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
   .res .rf{display:none}
-  .res .rv{font-size:15px;text-align:right;overflow-wrap:anywhere}
+  .res .rv{font-size:14.5px;text-align:right;overflow-wrap:anywhere}
   .res .ru{font-size:11px;margin-left:0;white-space:nowrap}
   .res.err{font-size:12px}
   .res.note{font-size:12px}
   .row-copy,.ins-var{display:none}
-  .add-row{display:block;width:100%;min-height:38px;margin:4px 0 0;border:1px dashed var(--line);border-radius:8px;background:transparent;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;touch-action:manipulation}
+  .add-row{display:grid;place-items:center;position:absolute;right:10px;bottom:10px;width:42px;height:42px;min-height:0;margin:0;border:1px solid var(--line);border-radius:50%;background:var(--panel2);color:var(--accent);font-size:22px;font-weight:700;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.4);z-index:5;cursor:pointer;touch-action:manipulation}
   footer{padding:4px 6px calc(6px + env(safe-area-inset-bottom));gap:4px;flex-direction:column;align-items:stretch}
   .touch-bar{display:flex;width:100%;overflow-x:auto;gap:4px;scrollbar-width:none;touch-action:pan-x}
   .touch-bar::-webkit-scrollbar{display:none}
-  .touch-bar button{flex:none;min-width:38px;height:38px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font-family:var(--mono);font-size:17px;font-weight:600;cursor:pointer;touch-action:manipulation}
+  .touch-bar button{flex:none;min-width:36px;height:36px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font-family:var(--mono);font-size:16px;font-weight:600;cursor:pointer;touch-action:manipulation}
   .touch-bar button.more{font-family:var(--sans);font-size:12.5px;font-weight:500;color:var(--accent);min-width:62px}
   .quick{display:none;width:100%;overflow-x:auto;gap:4px;scrollbar-width:none}
   .quick.open{display:flex}
   .quick::-webkit-scrollbar{display:none}
   .quick button{flex:none;min-height:38px;padding:0 11px;font-size:12.5px}
   .hint{display:none}
-  .toast{bottom:calc(58px + env(safe-area-inset-bottom) + var(--kb,0px));font-size:13px;padding:6px 12px}
+  .toast{bottom:calc(54px + env(safe-area-inset-bottom) + var(--kb,0px));font-size:13px;padding:6px 12px}
   body.editing header{display:none}
-  body.editing .workspace{padding-top:6px}
+  body.editing footer{display:none}
+  body.editing .add-row{display:none}
+  body.editing .workspace{padding:0}
+  body.editing .sheet{border-left:0;border-right:0;border-radius:0;padding-bottom:24px}
+  body.editing .toast{bottom:calc(10px + env(safe-area-inset-bottom))}
   .btn:active,.tab:active,.quick button:active,.touch-bar button:active,.add-row:active{transform:scale(.97);filter:brightness(1.12)}
   .drawer{width:100vw;max-width:100vw;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
   .set select,.set input[type=number]{min-height:42px;font-size:14px}
@@ -252,7 +256,7 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;f
 <div class="workspace">
   <div class="cols"><span class="c-expr">算式（左侧输入，右侧实时出结果）</span><span class="c-res">结果 · 点击可复制</span></div>
   <div class="sheet" id="sheet"></div>
-  <button class="add-row" id="btnAddRow" type="button">＋ 添加一行算式</button>
+  <button class="add-row" id="btnAddRow" type="button" aria-label="添加一行算式" title="添加一行算式">＋</button>
 </div>
 
 <footer>
@@ -459,7 +463,7 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;f
 
   <div class="g-sec">
     <h4>本地版使用提示</h4>
-    <p><b>单击结果</b>复制结果值；<b>双击变量行的结果</b>把变量名插入当前算式；<b>手机触摸操作</b>：顶栏右侧 <code>☰ 菜单</code> 集中了添加到主屏幕、复制整页、导出 PDF、更新汇率、变量、指南、主题与设置；每行算式与结果同一行显示，<b>单击结果</b>即插入变量名或结果值，<b>长按结果</b>复制整行；底部符号栏点按输入运算符且不收起软键盘，「⋯ 更多」展开日期与单位按钮，「＋ 添加一行算式」新增行；输入时顶栏自动收起腾出空间；长按稿纸标签重命名、点 <code>×</code> 删除。彩色标签切换稿纸（双击重命名），<code>Enter</code> 换行、<code>↑↓</code> 移动、空行 <code>Backspace</code> 删除。所有数据仅保存在本机浏览器。<b>电脑端</b>：通过 https 或本机 localhost 打开时，点顶栏「⤓ 安装到桌面」或浏览器地址栏的安装图标，即可装成独立窗口的桌面应用。<b>iPhone / iPad</b>：在 Safari 底部点「分享」→「添加到主屏幕」，或点 <code>☰ 菜单</code> 里的「⤓ 添加到主屏幕」查看图示步骤，从主屏幕图标打开即全屏运行。首次联网打开后<b>断网也能继续计算和查看</b>（汇率更新需联网，离线沿用上次汇率或内置汇率）。可点「导出 PDF」，在弹窗中勾选单张、多张或全选稿纸后导出为 A4 PDF 文档（PDF 中变量为蓝色、单位为琥珀色、结果为绿色）；无账号、无广告。</p>
+    <p><b>单击结果</b>复制结果值；<b>双击变量行的结果</b>把变量名插入当前算式；<b>手机触摸操作</b>：顶栏右侧 <code>☰ 菜单</code> 集中了添加到主屏幕、复制整页、导出 PDF、更新汇率、变量、指南、主题与设置；每行算式与结果同一行显示，<b>单击结果</b>即插入变量名或结果值，<b>长按结果</b>复制整行；底部符号栏点按输入运算符且不收起软键盘，「⋯ 更多」展开日期与单位按钮，右下角圆形 <code>＋</code> 新增一行；<b>输入时顶栏、符号栏与添加按钮全部自动收起</b>，只留算式区，点算式区空白处或键盘「完成」收起键盘后恢复；长按稿纸标签重命名、点 <code>×</code> 删除。彩色标签切换稿纸（双击重命名），<code>Enter</code> 换行、<code>↑↓</code> 移动、空行 <code>Backspace</code> 删除。所有数据仅保存在本机浏览器。<b>电脑端</b>：通过 https 或本机 localhost 打开时，点顶栏「⤓ 安装到桌面」或浏览器地址栏的安装图标，即可装成独立窗口的桌面应用。<b>iPhone / iPad</b>：在 Safari 底部点「分享」→「添加到主屏幕」，或点 <code>☰ 菜单</code> 里的「⤓ 添加到主屏幕」查看图示步骤，从主屏幕图标打开即全屏运行。首次联网打开后<b>断网也能继续计算和查看</b>（汇率更新需联网，离线沿用上次汇率或内置汇率）。可点「导出 PDF」，在弹窗中勾选单张、多张或全选稿纸后导出为 A4 PDF 文档（PDF 中变量为蓝色、单位为琥珀色、结果为绿色）；无账号、无广告。</p>
   </div>
 </section>
 <div class="toast" id="toast"></div>
@@ -1742,6 +1746,12 @@ $('btnAddRow').onclick=()=>{
   sh.lines.push('');save();renderSheet(sh.lines.length-1);
   setTimeout(()=>{const el=$('sheet');el.scrollTop=el.scrollHeight},30);
 };
+/* 手机：点算式区空白处收起键盘，顶栏与符号栏随之恢复 */
+$('sheet').addEventListener('click',e=>{
+  if(isTouchLayout()&&e.target===$('sheet')&&document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains('expr')){
+    document.activeElement.blur();
+  }
+});
 /* 软键盘弹出时收缩可视高度，底部符号栏始终贴在键盘上方 */
 (function bindKeyboard(){
   if(typeof window==='undefined'||!window.visualViewport||!document.documentElement.style.setProperty)return;
