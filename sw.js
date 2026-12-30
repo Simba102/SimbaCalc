@@ -1,11 +1,11 @@
-/* SimbaCalc · Service Worker
+/* Simba Calculator · Service Worker
  * 策略：
  *  - 页面导航（打开/刷新）：网络优先，成功则顺手更新缓存；断网时回退到缓存里的 index.html
  *  - 同源静态资源（图标、manifest）：缓存优先，未命中再走网络并写入缓存
  *  - 跨域请求（如 ExchangeRate-API 汇率接口）：不拦截，完全交给浏览器直连
  * 修改页面后如需强制刷新离线副本，把 CACHE 版本号 +1 即可。
  */
-const CACHE = 'simbacalc-pwa-v8';
+const CACHE = 'simba-calculator-pwa-v11';
 const ASSETS = [
   './',
   './index.html',

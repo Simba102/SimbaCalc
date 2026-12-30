@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>SimbaCalc · 笔记式实时计算器</title>
-<meta name="description" content="SimbaCalc：笔记式实时计算器，左边写算式、右边实时出结果。纯本地运行，可安装到桌面并离线使用。">
+<title>Simba Calculator · 笔记式实时计算器</title>
+<meta name="description" content="Simba Calculator：笔记式实时计算器，左边写算式、右边实时出结果。纯本地运行，可安装到桌面并离线使用。">
 <meta name="theme-color" content="#14171f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="SimbaCalc">
+<meta name="apple-mobile-web-app-title" content="Simba Calculator">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
@@ -248,7 +248,7 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;f
 <body>
 <header>
   <div class="topbar">
-    <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><defs><rect id="sc-ray" x="230" y="104" width="52" height="98" rx="26"/></defs><rect width="512" height="512" rx="112" fill="#1c2331"/><g transform="translate(256 256) scale(.92) translate(-256 -256)"><g fill="#c99a52"><use href="#sc-ray"/><use href="#sc-ray" transform="rotate(30 256 256)"/><use href="#sc-ray" transform="rotate(60 256 256)"/><use href="#sc-ray" transform="rotate(90 256 256)"/><use href="#sc-ray" transform="rotate(120 256 256)"/><use href="#sc-ray" transform="rotate(150 256 256)"/><use href="#sc-ray" transform="rotate(180 256 256)"/><use href="#sc-ray" transform="rotate(210 256 256)"/><use href="#sc-ray" transform="rotate(240 256 256)"/><use href="#sc-ray" transform="rotate(270 256 256)"/><use href="#sc-ray" transform="rotate(300 256 256)"/><use href="#sc-ray" transform="rotate(330 256 256)"/></g><circle cx="158" cy="176" r="32" fill="#c99a52"/><circle cx="354" cy="176" r="32" fill="#c99a52"/><circle cx="158" cy="176" r="16" fill="#f0d7a8"/><circle cx="354" cy="176" r="16" fill="#f0d7a8"/><circle cx="256" cy="262" r="104" fill="#f0d7a8"/><circle cx="220" cy="250" r="9" fill="#1c2331"/><circle cx="292" cy="250" r="9" fill="#1c2331"/><path d="M244 278 L268 278 L256 292 Z" fill="#1c2331"/><path d="M256 292 L256 301 M256 301 Q244 313 232 301 M256 301 Q268 313 280 301" fill="none" stroke="#1c2331" stroke-width="6" stroke-linecap="round"/></g></svg></span> SimbaCalc <span class="sub">笔记式实时计算器 · 纯本地</span></div>
+    <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><defs><rect id="sc-ray" x="230" y="104" width="52" height="98" rx="26"/></defs><rect width="512" height="512" rx="112" fill="#1c2331"/><g transform="translate(256 256) scale(.92) translate(-256 -256)"><g fill="#c99a52"><use href="#sc-ray"/><use href="#sc-ray" transform="rotate(30 256 256)"/><use href="#sc-ray" transform="rotate(60 256 256)"/><use href="#sc-ray" transform="rotate(90 256 256)"/><use href="#sc-ray" transform="rotate(120 256 256)"/><use href="#sc-ray" transform="rotate(150 256 256)"/><use href="#sc-ray" transform="rotate(180 256 256)"/><use href="#sc-ray" transform="rotate(210 256 256)"/><use href="#sc-ray" transform="rotate(240 256 256)"/><use href="#sc-ray" transform="rotate(270 256 256)"/><use href="#sc-ray" transform="rotate(300 256 256)"/><use href="#sc-ray" transform="rotate(330 256 256)"/></g><circle cx="158" cy="176" r="32" fill="#c99a52"/><circle cx="354" cy="176" r="32" fill="#c99a52"/><circle cx="158" cy="176" r="16" fill="#f0d7a8"/><circle cx="354" cy="176" r="16" fill="#f0d7a8"/><circle cx="256" cy="262" r="104" fill="#f0d7a8"/><circle cx="220" cy="250" r="9" fill="#1c2331"/><circle cx="292" cy="250" r="9" fill="#1c2331"/><path d="M244 278 L268 278 L256 292 Z" fill="#1c2331"/><path d="M256 292 L256 301 M256 301 Q244 313 232 301 M256 301 Q268 313 280 301" fill="none" stroke="#1c2331" stroke-width="6" stroke-linecap="round"/></g></svg></span> Simba Calculator <span class="sub">笔记式实时计算器 · 纯本地</span></div>
     <div class="spacer"></div>
     <button class="btn menu-btn" id="btnMenu" type="button" aria-label="打开菜单">☰ 菜单</button>
     <div class="toolbar" id="toolbar">
@@ -350,6 +350,14 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;f
   </div>
   <div class="empty-tip" id="rateStatus" style="margin-top:9px">尚未更新 · 当前为内置参考汇率（离线快照）</div>
   <div class="sep"></div>
+  <div class="var-title">数据备份（导出 / 导入 JSON）</div>
+  <div class="rate-actions">
+    <button class="btn primary" id="btnExportJson" type="button">导出 JSON 备份</button>
+    <button class="btn" id="btnImportJson" type="button">导入 JSON 备份</button>
+    <input type="file" id="importJsonFile" accept="application/json,.json" hidden>
+  </div>
+  <div class="empty-tip" style="margin-top:9px">数据只存在本机浏览器，复制 HTML 不会带走稿纸。把备份 JSON 与本 HTML 一起发给别人，对方导入即可恢复全部稿纸与设置。</div>
+  <div class="sep"></div>
   <div class="doc">
     <b>常用语法</b><br>
     <code>(1200 - 350) / 4</code> 四则运算<br>
@@ -403,7 +411,7 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:9px 18px 13px;f
 
   <div class="g-sec">
     <h4>% 百分号</h4>
-    <p>SimbaCalc 支持两种百分号规则，可在「设置」&gt;「百分号计算」里切换：<b>标准数学</b>下 <code>100 + 10% = 100.10</code>（把 10% 当 0.1），<b>商务会计</b>下 <code>100 + 10% = 110.00</code>（按原价增加 10%）。</p>
+    <p>Simba Calculator 支持两种百分号规则，可在「设置」&gt;「百分号计算」里切换：<b>标准数学</b>下 <code>100 + 10% = 100.10</code>（把 10% 当 0.1），<b>商务会计</b>下 <code>100 + 10% = 110.00</code>（按原价增加 10%）。</p>
     <div class="g-ex">
       <button class="try-btn" data-ex="100 + 10%">100 + 10%</button>
       <button class="try-btn" data-ex="200 - 15%">200 - 15%</button>
@@ -1673,7 +1681,7 @@ function buildReportPdf(indices){
     color:k==='v'?VAR:(k==='u'||k==='tag')?UNIT:k==='res'?RES:k==='err'?ERR:(k==='f'||k==='c')?MUTED:INK,
     weight:(k==='v'||k==='u'||k==='res'||k==='tag'||k==='err')?'700':''
   });
-  const fileBase=picked.length===1?'SimbaCalc-'+String(sheets[0].sh.name||'计算稿').replace(/[\\/:*?"<>|\s]+/g,'_')+'-'+stamp:'SimbaCalc-计算稿-'+stamp;
+  const fileBase=picked.length===1?'Simba Calculator-'+String(sheets[0].sh.name||'计算稿').replace(/[\\/:*?"<>|\s]+/g,'_')+'-'+stamp:'Simba Calculator-计算稿-'+stamp;
   function run(dry,total){
     const jpegs=[]; let g=meas,cv=null,y=0,pno=0;
     const setFont=(size,weight)=>{g.font=(weight?weight+' ':'')+size+'px '+SANS};
@@ -1681,11 +1689,11 @@ function buildReportPdf(indices){
     const chrome=ctx=>{
       ctx.textBaseline='alphabetic';
       ctx.fillStyle='#8a94a6'; ctx.font='9.5px '+SANS; ctx.textAlign='left';
-      ctx.fillText('SimbaCalc · 计算稿',ML,40);
+      ctx.fillText('Simba Calculator · 计算稿',ML,40);
       ctx.textAlign='right'; ctx.fillText('第 '+pno+' / '+total+' 页',PW-MR,40);
       ctx.strokeStyle='#e5e8ec'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(ML,48); ctx.lineTo(PW-MR,48); ctx.stroke();
       ctx.fillStyle='#a0a8b4'; ctx.font='8.8px '+SANS; ctx.textAlign='center';
-      ctx.fillText('由 SimbaCalc 在本地浏览器生成 · 数据未上传',PW/2,PH-26);
+      ctx.fillText('由 Simba Calculator 在本地浏览器生成 · 数据未上传',PW/2,PH-26);
     };
     const newPage=()=>{
       finish(); pno++;
@@ -2013,7 +2021,7 @@ let pwaPrompt=null;
       };
     }else{
       btn.onclick=async()=>{
-        if(!pwaPrompt){ toast('请使用浏览器地址栏或菜单中的「安装 SimbaCalc」'); return; }
+        if(!pwaPrompt){ toast('请使用浏览器地址栏或菜单中的「安装 Simba Calculator」'); return; }
         const p=pwaPrompt; pwaPrompt=null;
         try{
           p.prompt();
@@ -2042,6 +2050,36 @@ let pwaPrompt=null;
       window.addEventListener('load',()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
     }
   }catch(e){}
+})();
+/* JSON 备份：导出/导入全部稿纸、设置与自定义汇率 */
+(function(){
+  const ex=$('btnExportJson'), im=$('btnImportJson'), fi=$('importJsonFile');
+  if(ex) ex.onclick=()=>{
+    const payload={app:'Simba Calculator',version:1,exportedAt:new Date().toISOString(),state};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='Simba Calculator-备份-'+new Date().toISOString().slice(0,10)+'.json';
+    a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    toast('已导出 JSON 备份');
+  };
+  if(im) im.onclick=()=>fi&&fi.click();
+  if(fi) fi.onchange=e=>{
+    const f=e.target.files&&e.target.files[0]; if(!f) return;
+    const rd=new FileReader();
+    rd.onload=()=>{
+      try{
+        const d=JSON.parse(rd.result), s=d&&d.state?d.state:d;
+        if(!s||!Array.isArray(s.sheets)||!s.sheets.length) throw new Error('缺少稿纸数据');
+        if(!confirm('导入将覆盖当前全部稿纸与设置，确定继续？')) return;
+        const def=defaultState();
+        state=Object.assign(def,s,{settings:Object.assign(def.settings,s.settings||{})});
+        if(s.rates){for(const[code,r]of Object.entries(s.rates)){if(currencyRates[code]&&isFinite(r)&&r>0)currencyRates[code].r=r;}buildAlias();}
+        save(); renderAll(); toast('导入成功，共 '+state.sheets.length+' 张稿纸');
+      }catch(err){ toast('导入失败：不是有效的 Simba Calculator 备份'); }
+    };
+    rd.readAsText(f); e.target.value='';
+  };
 })();
 renderAll();
 </script>

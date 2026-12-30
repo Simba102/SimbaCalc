@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "SimbaCalc · 笔记式实时计算器",
-  "short_name": "SimbaCalc",
-  "description": "SimbaCalc 笔记式实时计算器：左边写算式，右边实时出结果。支持变量、百分比、单位与汇率换算、日期推算，可导出 PDF。纯本地运行，安装后可离线使用。",
+  "name": "Simba Calculator · 笔记式实时计算器",
+  "short_name": "Simba Calculator",
+  "description": "Simba Calculator 笔记式实时计算器：左边写算式，右边实时出结果。支持变量、百分比、单位与汇率换算、日期推算，可导出 PDF 与 JSON 备份。纯本地运行，安装后可离线使用。",
   "lang": "zh-CN",
   "dir": "ltr",
   "start_url": "./index.html",
